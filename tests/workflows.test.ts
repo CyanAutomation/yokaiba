@@ -294,7 +294,7 @@ test("pull requests review dependency changes with read-only permissions", () =>
   assert.equal(workflow.on.push, undefined);
   assert.deepEqual(job.permissions, { contents: "read" });
   assert.equal(job["runs-on"], "ubuntu-24.04");
-  assert.equal(review?.uses, "actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294");
+  assert.equal(review?.uses, "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec");
   assert.equal(review?.with?.["fail-on-severity"], "high");
 });
 
