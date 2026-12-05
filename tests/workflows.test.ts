@@ -380,6 +380,19 @@ test("Dependabot updates GitHub Actions, npm, and the actionlint Docker base wee
   assert.match(dockerfile, /^FROM rhysd\/actionlint:\d+\.\d+\.\d+@sha256:[a-f0-9]{64}$/m);
 });
 
+test("CodeQL actions use the same version and Dependabot updates them together", () => {
+  const dependabot = parseYamlDocument(readFileSync(new URL("../.github/dependabot.yml", import.meta.url), "utf8"));
+  const actions = (dependabot.updates as Workflow[]).find(update => update["package-ecosystem"] === "github-actions");
+  const codeqlSteps = (getJob(readWorkflow("codeql.yml"), "analyze").steps as Workflow[])
+    .filter(step => String(step.uses).startsWith("github/codeql-action/"));
+  const versions = codeqlSteps.map(step => String(step.uses).split("@")[1]);
+
+  assert.equal(codeqlSteps.length, 2);
+  assert.equal(new Set(versions).size, 1);
+  assert.match(versions[0] ?? "", /^[a-f0-9]{40}$/);
+  assert.deepEqual(actions?.groups?.["codeql-actions"]?.patterns, ["github/codeql-action*"]);
+});
+
 test("shared validation builds and runs the Dependabot-managed actionlint image", () => {
   const shared = readWorkflow("validate-reusable.yml");
   const job = getJob(shared, "validate");
