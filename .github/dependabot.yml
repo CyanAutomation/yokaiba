@@ -9,11 +9,27 @@ updates:
       codeql-actions:
         patterns:
           - "github/codeql-action*"
+      actions-routine:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "github/codeql-action*"
+        update-types: [minor, patch]
 
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    groups:
+      npm-dev-routine:
+        applies-to: version-updates
+        dependency-type: development
+        update-types: [minor, patch]
+      npm-prod-routine:
+        applies-to: version-updates
+        dependency-type: production
+        update-types: [minor, patch]
 
   - package-ecosystem: docker
     directory: /.github/actionlint
