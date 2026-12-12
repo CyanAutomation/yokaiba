@@ -33,15 +33,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261124.2",
+    "@cloudflare/workers-types": "^5.20261207.1",
     "@types/node": "^26.6.11",
     "c8": "^12.0.0",
-    "fallow": "^3.53.0",
+    "fallow": "^3.55.0",
     "markdownlint-cli2": "^0.24.2",
     "smol-toml": "^1.9.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "wrangler": "^4.170.0",
+    "wrangler": "^4.172.1",
     "yaml": "^2.8.1"
   },
   "engines": {
