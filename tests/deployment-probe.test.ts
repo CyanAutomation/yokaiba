@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { waitForExpectedDeployment } from "../scripts/deployment-probe.mjs";
-import { readDeploymentConfig } from "../scripts/deployment-config.mjs";
+import { waitForExpectedDeployment } from "../scripts/deployment-probe.mts";
+import { readDeploymentConfig } from "../scripts/deployment-config.mts";
 
 const expected = { expectedBuildVersion: "1.2.3", expectedBuildSha: "abc123" };
 

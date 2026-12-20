@@ -1,7 +1,7 @@
-import type { PuzzleTemplate } from "../domain/types.js";
-import { json } from "./json-response.js";
-import { badRequest, readJsonBody } from "./request-utils.js";
-import { verifyPuzzleToken, type PuzzleTokenSecrets } from "./puzzle-token.js";
+import type { PuzzleTemplate } from "../domain/types.ts";
+import { json } from "./json-response.ts";
+import { badRequest, readJsonBody } from "./request-utils.ts";
+import { verifyPuzzleToken, type PuzzleTokenSecrets } from "./puzzle-token.ts";
 
 type OutcomeSink = (event: Record<string, unknown>) => void | Promise<void>;
 type ValidatedTelemetryRecord = Record<string, unknown> & { event: string };

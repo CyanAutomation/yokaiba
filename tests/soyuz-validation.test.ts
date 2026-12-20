@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateSoyuzBaseUrl } from "../scripts/validate-soyuz-url.js";
-import { validateSoyuzRunId } from "../scripts/validate-soyuz-run-id.js";
+import { validateSoyuzBaseUrl } from "../scripts/validate-soyuz-url.ts";
+import { validateSoyuzRunId } from "../scripts/validate-soyuz-run-id.ts";
 
 test("Soyuz base URL accepts only the approved service origin", () => {
   assert.equal(validateSoyuzBaseUrl("https://soyuz.scheimann.workers.dev"), "https://soyuz.scheimann.workers.dev");

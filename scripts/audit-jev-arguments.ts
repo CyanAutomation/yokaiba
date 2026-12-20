@@ -1,4 +1,4 @@
-import type { AuditArguments } from "./audit-jev-support.js";
+import type { AuditArguments } from "./audit-jev-support.ts";
 
 const BOOLEAN_FLAGS = new Set(["--resume", "--puzzle-review"]);
 const KNOWN_FLAGS = new Set(["--samples", "--difficulty-samples", "--clue-samples", "--batch-size", "--out", ...BOOLEAN_FLAGS, "--puzzle-review-from"]);

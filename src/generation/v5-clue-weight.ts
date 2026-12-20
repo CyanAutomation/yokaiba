@@ -1,4 +1,4 @@
-import type { Clue, DifficultyLevel } from "../domain/types.js";
+import type { Clue, DifficultyLevel } from "../domain/types.ts";
 
 type ClueKind = Clue["constraint"]["kind"];
 

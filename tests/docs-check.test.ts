@@ -3,10 +3,10 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { createRestRouter } from "../src/api/router.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
-import { inspectMarkdown } from "../scripts/check-docs.js";
-import { createWorker } from "../worker/index.js";
+import { createRestRouter } from "../src/api/router.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
+import { inspectMarkdown } from "../scripts/check-docs.ts";
+import { createWorker } from "../worker/index.ts";
 
 async function withFixture(run: (root: string) => Promise<void>) {
   const root = await mkdtemp(path.join(os.tmpdir(), "yokaiba-docs-check-"));

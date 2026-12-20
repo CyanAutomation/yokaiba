@@ -1,13 +1,13 @@
-import type { Clue, Difficulty, DifficultyLevel, GeneratedPuzzle, PuzzleTemplate, Solution } from "../domain/types.js";
-import type { PuzzleSolver } from "../domain/puzzle-solver.js";
-import { exhaustivePuzzleSolver } from "../constraints/solver.js";
-import { assessDifficultyProfileV5, assessPuzzleDifficulty, difficultyForV5 } from "./difficulty-assessment.js";
-import { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.js";
-import { DIFFICULTY_BANDS_V5, DIFFICULTY_MODEL_V5, type DifficultyProfileV1 } from "./difficulty-profile.js";
-import { isIjfSeniorMensWeightClass } from "../domain/ijf-weight-classes.js";
-import { renderClues } from "./clue-text.js";
-import { random, shuffled } from "./rng.js";
-import { v5ClueWeight } from "./v5-clue-weight.js";
+import type { Clue, Difficulty, DifficultyLevel, GeneratedPuzzle, PuzzleTemplate, Solution } from "../domain/types.ts";
+import type { PuzzleSolver } from "../domain/puzzle-solver.ts";
+import { exhaustivePuzzleSolver } from "../constraints/solver.ts";
+import { assessDifficultyProfileV5, assessPuzzleDifficulty, difficultyForV5 } from "./difficulty-assessment.ts";
+import { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.ts";
+import { DIFFICULTY_BANDS_V5, DIFFICULTY_MODEL_V5, type DifficultyProfileV1 } from "./difficulty-profile.ts";
+import { isIjfSeniorMensWeightClass } from "../domain/ijf-weight-classes.ts";
+import { renderClues } from "./clue-text.ts";
+import { random, shuffled } from "./rng.ts";
+import { v5ClueWeight } from "./v5-clue-weight.ts";
 
 export const GENERATOR_VERSION = "yokaiba-generator-v6";
 /** Version of the built-in solver used when callers do not provide one. */

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { solveWithTelemetry } from "../src/constraints/solver.js";
-import { evaluateHumanDeductionTraceV5 } from "../src/generation/human-deduction-v5.js";
-import { assessPuzzleDifficultyV5 } from "../src/generation/difficulty-assessment.js";
-import { DIFFICULTY_BANDS_V5, DIFFICULTY_MODEL_V5 } from "../src/generation/difficulty-profile.js";
-import { DifficultyUnavailableError, generatePuzzle, generatePuzzleAtDifficultyV5, generatePuzzleForRequest } from "../src/generation/generator.js";
-import type { Clue, GeneratedPuzzle, PuzzleTemplate } from "../src/domain/types.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
+import { solveWithTelemetry } from "../src/constraints/solver.ts";
+import { evaluateHumanDeductionTraceV5 } from "../src/generation/human-deduction-v5.ts";
+import { assessPuzzleDifficultyV5 } from "../src/generation/difficulty-assessment.ts";
+import { DIFFICULTY_BANDS_V5, DIFFICULTY_MODEL_V5 } from "../src/generation/difficulty-profile.ts";
+import { DifficultyUnavailableError, generatePuzzle, generatePuzzleAtDifficultyV5, generatePuzzleForRequest } from "../src/generation/generator.ts";
+import type { Clue, GeneratedPuzzle, PuzzleTemplate } from "../src/domain/types.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
 
 const spec: PuzzleTemplate = {
   id: "trace-fixture",

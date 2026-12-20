@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { createPuzzleFeedbackSink, type D1DatabaseLike } from "../worker/puzzle-feedback-storage.js";
-import type { PuzzleFeedbackRecord } from "../src/api/feedback-route.js";
+import { createPuzzleFeedbackSink, type D1DatabaseLike } from "../worker/puzzle-feedback-storage.ts";
+import type { PuzzleFeedbackRecord } from "../src/api/feedback-route.ts";
 
 function createLocalD1(): { database: DatabaseSync; binding: D1DatabaseLike } {
   const database = new DatabaseSync(":memory:");

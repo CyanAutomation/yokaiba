@@ -1,4 +1,4 @@
-import type { Clue, PuzzleSpec } from "../domain/types.js";
+import type { Clue, PuzzleSpec } from "../domain/types.ts";
 
 /** Per-clue deduction costs calibrated for the difficulty trace. */
 const COST: Record<Clue["constraint"]["kind"], number> = { matches: 1, notMatches: 1, before: 3, adjacent: 3, sameRow: 3, distance: 4 };

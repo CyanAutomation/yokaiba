@@ -1,7 +1,7 @@
-import type { Difficulty, GeneratedPuzzle } from "../domain/types.js";
-import type { DifficultyUnavailableError } from "../generation/generator.js";
-import type { DifficultyAssessmentV5, DifficultyMetricV5, DifficultyProfileV1 } from "../generation/difficulty-profile.js";
-import type { HumanDeductionTraceV5 } from "../generation/human-deduction-v5.js";
+import type { Difficulty, GeneratedPuzzle } from "../domain/types.ts";
+import type { DifficultyUnavailableError } from "../generation/generator.ts";
+import type { DifficultyAssessmentV5, DifficultyMetricV5, DifficultyProfileV1 } from "../generation/difficulty-profile.ts";
+import type { HumanDeductionTraceV5 } from "../generation/human-deduction-v5.ts";
 
 export type PublicDifficultyTrace = Pick<
   HumanDeductionTraceV5,

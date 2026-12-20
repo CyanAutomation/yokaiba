@@ -4,8 +4,8 @@ import {
   DIFFICULTY_MODEL_VERSION,
   type Clue,
   type PuzzleTemplate,
-} from "../src/index.js";
-import { evaluateHumanDeductionTrace } from "../src/generation/quality.js";
+} from "../src/index.ts";
+import { evaluateHumanDeductionTrace } from "../src/generation/quality.ts";
 
 const spec: PuzzleTemplate = {
   id: "deduction-scoring-fixture",

@@ -1,11 +1,11 @@
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
-import { championshipBridgeTemplate } from "../src/templates/championship-bridge.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
+import { championshipBridgeTemplate } from "../src/templates/championship-bridge.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
 import {
   accumulateResponseUsage,
   applyJevAnswers,
@@ -14,7 +14,7 @@ import {
   requestJevDecisionBatch,
   JEV_REQUESTED_MODEL,
   type AuditedClue,
-} from "./audit-jev-support.js";
+} from "./audit-jev-support.ts";
 import {
   buildDistancePhrasingPairs,
   DISTANCE_BOOTSTRAP_RESAMPLES,
@@ -22,7 +22,7 @@ import {
   selectAdverseDistanceExamples,
   summarizeDistanceMetric,
   type DistanceComparisonMetric,
-} from "./audit-jev-distance-phrasing-support.js";
+} from "./audit-jev-distance-phrasing-support.ts";
 import {
   assertDistanceComparisonOutputPaths,
   assertDistanceComparisonConfiguration,
@@ -32,7 +32,7 @@ import {
   readDistanceComparisonCheckpoint,
   writeDistanceComparisonCheckpoint,
   type DistanceComparisonCheckpoint,
-} from "./audit-jev-distance-checkpoint.js";
+} from "./audit-jev-distance-checkpoint.ts";
 
 const templates = [tournamentOrderTemplate, tournamentOrderV2Template, openDivisionTemplate, championshipBridgeTemplate, championshipCircuitTemplate];
 const ENDPOINT = "https://openrouter.ai/api/alpha/decisions";

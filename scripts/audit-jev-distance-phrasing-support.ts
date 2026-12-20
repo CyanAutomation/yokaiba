@@ -1,6 +1,6 @@
-import type { PuzzleTemplate } from "../src/domain/types.js";
-import { renderDistanceConstraintText } from "../src/generation/clue-language.js";
-import type { AuditedClue } from "./audit-jev-support.js";
+import type { PuzzleTemplate } from "../src/domain/types.ts";
+import { renderDistanceConstraintText } from "../src/generation/clue-language.ts";
+import type { AuditedClue } from "./audit-jev-support.ts";
 
 export interface DistancePhrasingPair {
   templateId: string;

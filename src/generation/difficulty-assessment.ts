@@ -1,7 +1,7 @@
-import type { Clue, Difficulty, DifficultyCalibration, DifficultyLevel, PuzzleSpec } from "../domain/types.js";
-import { exhaustivePuzzleSolver, solveWithTelemetry, type SolverTelemetry } from "../constraints/solver.js";
-import { evaluateHumanDeductionTrace } from "./human-deduction.js";
-import { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.js";
+import type { Clue, Difficulty, DifficultyCalibration, DifficultyLevel, PuzzleSpec } from "../domain/types.ts";
+import { exhaustivePuzzleSolver, solveWithTelemetry, type SolverTelemetry } from "../constraints/solver.ts";
+import { evaluateHumanDeductionTrace } from "./human-deduction.ts";
+import { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.ts";
 import {
   DIFFICULTY_BANDS_V5,
   DIFFICULTY_MODEL_V5,
@@ -10,7 +10,7 @@ import {
   JEV_SEMANTIC_SCHEMA_VERSION,
   type DifficultyAssessmentV5,
   type DifficultyProfileV1,
-} from "./difficulty-profile.js";
+} from "./difficulty-profile.ts";
 
 export const DIFFICULTY_MODEL_VERSION = "yokaiba-difficulty-v4";
 

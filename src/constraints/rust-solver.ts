@@ -1,5 +1,5 @@
-import type { Clue, ClueConstraint, PuzzleSpec, Solution } from "../domain/types.js";
-import type { PuzzleSolver } from "../domain/puzzle-solver.js";
+import type { Clue, ClueConstraint, PuzzleSpec, Solution } from "../domain/types.ts";
+import type { PuzzleSolver } from "../domain/puzzle-solver.ts";
 
 export const RUST_WASM_SOLVER_VERSION = "yokaiba-rust-wasm-v1";
 

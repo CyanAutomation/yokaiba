@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { ClueConstraint, PuzzleTemplate } from "../src/domain/types.js";
-import { CLUE_LANGUAGE_VERSION } from "../src/generation/clue-text.js";
-import { renderConstraintText, renderDistanceConstraintText } from "../src/generation/clue-language.js";
+import type { ClueConstraint, PuzzleTemplate } from "../src/domain/types.ts";
+import { CLUE_LANGUAGE_VERSION } from "../src/generation/clue-text.ts";
+import { renderConstraintText, renderDistanceConstraintText } from "../src/generation/clue-language.ts";
 
 const template: PuzzleTemplate = {
   id: "clue-language-test",

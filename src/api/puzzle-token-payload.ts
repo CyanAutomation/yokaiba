@@ -1,5 +1,5 @@
-import type { DifficultyLevel } from "../domain/types.js";
-import { base64UrlDecode } from "./puzzle-token-crypto.js";
+import type { DifficultyLevel } from "../domain/types.ts";
+import { base64UrlDecode } from "./puzzle-token-crypto.ts";
 
 export const MAX_PUZZLE_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 

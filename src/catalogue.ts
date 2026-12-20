@@ -1,4 +1,4 @@
-import type { PuzzleTemplate } from "./domain/types.js";
+import type { PuzzleTemplate } from "./domain/types.ts";
 
 /** Public template metadata sufficient for a client to build a puzzle board. */
 export function scenarioSummary({ id, title, baseCategory, categories, metadata }: PuzzleTemplate) {

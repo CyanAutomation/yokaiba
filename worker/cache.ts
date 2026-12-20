@@ -14,12 +14,17 @@ const MAX_GENERATED_PUZZLE_CACHE_BODY_BYTES = 16 * 1024 * 1024;
 /** An LRU cache that owns both entry-count and cached-body byte accounting. */
 export class GeneratedPuzzleCache {
   readonly #entries = new Map<string, GeneratedPuzzleCacheEntry>();
+  readonly maxEntries: number;
+  readonly maxBodyBytes: number;
   #bodyBytes = 0;
 
   constructor(
-    readonly maxEntries = MAX_GENERATED_PUZZLE_CACHE_ENTRIES,
-    readonly maxBodyBytes = MAX_GENERATED_PUZZLE_CACHE_BODY_BYTES,
-  ) {}
+    maxEntries = MAX_GENERATED_PUZZLE_CACHE_ENTRIES,
+    maxBodyBytes = MAX_GENERATED_PUZZLE_CACHE_BODY_BYTES,
+  ) {
+    this.maxEntries = maxEntries;
+    this.maxBodyBytes = maxBodyBytes;
+  }
 
   get size(): number {
     return this.#entries.size;
@@ -215,4 +220,4 @@ export async function cachePublicGet(response: Response, request: Request): Prom
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
-import { parseGenerationQuery } from "../src/api/generation-query.js";
+import { parseGenerationQuery } from "../src/api/generation-query.ts";

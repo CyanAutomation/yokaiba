@@ -1,4 +1,4 @@
-import type { FeedbackSink, PuzzleFeedbackRecord } from "../src/api/feedback-route.js";
+import type { FeedbackSink, PuzzleFeedbackRecord } from "../src/api/feedback-route.ts";
 
 interface FeedbackRow {
   puzzle_fingerprint: string;

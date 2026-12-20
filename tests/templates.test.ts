@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { championshipBridgeTemplate } from "../src/templates/championship-bridge.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
-import { IJF_SENIOR_MENS_WEIGHT_CLASSES } from "../src/domain/ijf-weight-classes.js";
+import { championshipBridgeTemplate } from "../src/templates/championship-bridge.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
+import { IJF_SENIOR_MENS_WEIGHT_CLASSES } from "../src/domain/ijf-weight-classes.ts";
 
 test("versioned tournament templates share the board while retaining generation metadata", () => {
   assert.deepEqual(tournamentOrderTemplate.categories, tournamentOrderV2Template.categories);

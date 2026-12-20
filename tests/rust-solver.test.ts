@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import type { Clue, PuzzleTemplate } from "../src/domain/types.js";
-import type { PuzzleSolver } from "../src/domain/puzzle-solver.js";
-import { countSolutions as countTypeScriptSolutions, exhaustivePuzzleSolver, solve as solveTypeScript } from "../src/constraints/solver.js";
-import { createRustPuzzleSolver, type RustSolverWasmExports } from "../src/constraints/rust-solver.js";
-import { generatePuzzleForRequest } from "../src/generation/generator.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
+import type { Clue, PuzzleTemplate } from "../src/domain/types.ts";
+import type { PuzzleSolver } from "../src/domain/puzzle-solver.ts";
+import { countSolutions as countTypeScriptSolutions, exhaustivePuzzleSolver, solve as solveTypeScript } from "../src/constraints/solver.ts";
+import { createRustPuzzleSolver, type RustSolverWasmExports } from "../src/constraints/rust-solver.ts";
+import { generatePuzzleForRequest } from "../src/generation/generator.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
 
 const threeRowSpec: PuzzleTemplate = {
   id: "rust-parity-three-row",

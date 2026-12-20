@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isFetchEntrypoint } from "../worker/entrypoint.js";
+import { isFetchEntrypoint } from "../worker/entrypoint.ts";
 
 test("fetch entrypoint guard accepts values with callable fetch bindings", () => {
   const serviceBinding = Object.assign(async () => new Response("unused"), {

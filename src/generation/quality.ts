@@ -1,20 +1,20 @@
-import type { Clue, PuzzleSpec } from "../domain/types.js";
-import type { PuzzleSolver } from "../domain/puzzle-solver.js";
-import { exhaustivePuzzleSolver } from "../constraints/solver.js";
-import type { HumanDeductionTrace } from "./human-deduction.js";
-import { evaluateHumanDeductionTrace } from "./human-deduction.js";
+import type { Clue, PuzzleSpec } from "../domain/types.ts";
+import type { PuzzleSolver } from "../domain/puzzle-solver.ts";
+import { exhaustivePuzzleSolver } from "../constraints/solver.ts";
+import type { HumanDeductionTrace } from "./human-deduction.ts";
+import { evaluateHumanDeductionTrace } from "./human-deduction.ts";
 
 export {
   assessDifficultyProfileV5,
   assessPuzzleDifficulty,
   assessPuzzleDifficultyV5,
   DIFFICULTY_MODEL_VERSION,
-} from "./difficulty-assessment.js";
-export { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.js";
-export { DIFFICULTY_BANDS_V5, DIFFICULTY_MODEL_V5 } from "./difficulty-profile.js";
-export type { DifficultyAssessmentV5, DifficultyMetricV5, DifficultyProfileV1 } from "./difficulty-profile.js";
-export type { HumanDeductionStepV5, HumanDeductionTraceV5 } from "./human-deduction-v5.js";
-export { evaluateHumanDeductionTrace } from "./human-deduction.js";
+} from "./difficulty-assessment.ts";
+export { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.ts";
+export { DIFFICULTY_BANDS_V5, DIFFICULTY_MODEL_V5 } from "./difficulty-profile.ts";
+export type { DifficultyAssessmentV5, DifficultyMetricV5, DifficultyProfileV1 } from "./difficulty-profile.ts";
+export type { HumanDeductionStepV5, HumanDeductionTraceV5 } from "./human-deduction-v5.ts";
+export { evaluateHumanDeductionTrace } from "./human-deduction.ts";
 
 export interface PuzzleQuality {
   unique: boolean;

@@ -1,5 +1,5 @@
-import type { Category, DifficultyCalibration, DifficultyLevel, PuzzleTemplate, TemplateMetadata } from "../domain/types.js";
-import { IJF_SENIOR_MENS_WEIGHT_CLASSES } from "../domain/ijf-weight-classes.js";
+import type { Category, DifficultyCalibration, DifficultyLevel, PuzzleTemplate, TemplateMetadata } from "../domain/types.ts";
+import { IJF_SENIOR_MENS_WEIGHT_CLASSES } from "../domain/ijf-weight-classes.ts";
 
 const TOURNAMENT_CORPUS_METHOD = "Seeded corpus scored with the no-guess trace and deterministic solver telemetry.";
 const TOURNAMENT_MODEL_VERSION = "yokaiba-difficulty-v4";

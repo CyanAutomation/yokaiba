@@ -1,4 +1,4 @@
-import type { Clue, ClueConstraint, PuzzleSpec, Solution } from "../domain/types.js";
+import type { Clue, ClueConstraint, PuzzleSpec, Solution } from "../domain/types.ts";
 
 /** A clue reduced to the category assignments it needs during search. */
 export interface CompiledConstraint {

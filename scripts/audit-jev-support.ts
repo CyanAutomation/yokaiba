@@ -1,10 +1,10 @@
 import { readFile, unlink } from "node:fs/promises";
-import { auditTargetedDifficultyLevel } from "../src/generation/audit.js";
-import { DEFAULT_DIFFICULTY_MODEL_VERSION, generatePuzzleForRequest } from "../src/generation/generator.js";
-import { readJsonFileIfExists, writeJsonFileAtomically } from "./audit-json-file.js";
-import type { ClueConstraint, Difficulty, DifficultyAuditProgressCallback, DifficultyCorpusAudit, PuzzleTemplate, TargetedDifficultyCorpusAudit } from "../src/index.js";
-export { parseAuditArguments } from "./audit-jev-arguments.js";
-export { buildAuditMarkdown } from "./audit-jev-markdown.js";
+import { auditTargetedDifficultyLevel } from "../src/generation/audit.ts";
+import { DEFAULT_DIFFICULTY_MODEL_VERSION, generatePuzzleForRequest } from "../src/generation/generator.ts";
+import { readJsonFileIfExists, writeJsonFileAtomically } from "./audit-json-file.ts";
+import type { ClueConstraint, Difficulty, DifficultyAuditProgressCallback, DifficultyCorpusAudit, PuzzleTemplate, TargetedDifficultyCorpusAudit } from "../src/index.ts";
+export { parseAuditArguments } from "./audit-jev-arguments.ts";
+export { buildAuditMarkdown } from "./audit-jev-markdown.ts";
 
 export const SEMANTIC_ASSESSMENT_SCHEMA_VERSION = "yokaiba-jev-semantic-v3";
 /** Stable provider alias used for every semantic audit phase. */

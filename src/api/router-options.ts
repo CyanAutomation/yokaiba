@@ -1,5 +1,5 @@
-import type { FeedbackSink } from "./feedback-route.js";
-import type { PuzzleSolver } from "../domain/puzzle-solver.js";
+import type { FeedbackSink } from "./feedback-route.ts";
+import type { PuzzleSolver } from "../domain/puzzle-solver.ts";
 
 export interface RestRouterOptions {
   /** Required to issue tamper-proof puzzle tokens for server-side verification. */

@@ -1,6 +1,6 @@
-import type { Clue, ClueConstraint, ClueTerm, PuzzleSpec } from "../domain/types.js";
-import type { PossibleRows, RelationalConstraint } from "./human-deduction-rules.js";
-import { createDeductionPossibilities, satisfiesRelationship as relationHolds } from "./human-deduction-rules.js";
+import type { Clue, ClueConstraint, ClueTerm, PuzzleSpec } from "../domain/types.ts";
+import type { PossibleRows, RelationalConstraint } from "./human-deduction-rules.ts";
+import { createDeductionPossibilities, satisfiesRelationship as relationHolds } from "./human-deduction-rules.ts";
 
 export type HumanDeductionRuleV5 = "direct-fact" | "simple-elimination" | "single-candidate" | "constraint-propagation";
 export type HumanDeductionStrategyV5 = "direct-fact" | "elimination" | "single-candidate" | "relational" | "ordering" | "adjacency" | "same-row" | "distance" | "cross-category" | "multi-step-chain";

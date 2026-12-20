@@ -1,6 +1,6 @@
-import type { Clue, PuzzleSpec } from "../domain/types.js";
-import { propagateAllDifferent } from "./all-different.js";
-import { applyDeduction, createDeductionPossibilities, deductionCost } from "./human-deduction-rules.js";
+import type { Clue, PuzzleSpec } from "../domain/types.ts";
+import { propagateAllDifferent } from "./all-different.ts";
+import { applyDeduction, createDeductionPossibilities, deductionCost } from "./human-deduction-rules.ts";
 
 export interface HumanDeductionTrace {
   solved: boolean;

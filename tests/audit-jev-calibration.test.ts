@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { AuditedClue } from "../scripts/audit-jev-support.js";
+import type { AuditedClue } from "../scripts/audit-jev-support.ts";
 import {
   compareJevWithHumanCalibration,
   parseHumanCalibrationLabels,
   renderHumanCalibrationMarkdown,
-} from "../scripts/audit-jev-calibration-support.js";
+} from "../scripts/audit-jev-calibration-support.ts";
 
 function clue(overrides: Partial<AuditedClue> = {}): AuditedClue {
   return {

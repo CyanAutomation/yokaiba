@@ -1,6 +1,6 @@
-import type { Clue, ClueConstraint, PuzzleTemplate } from "../domain/types.js";
-import { hash } from "../domain/hash.js";
-import { renderConstraintText } from "./clue-language.js";
+import type { Clue, ClueConstraint, PuzzleTemplate } from "../domain/types.ts";
+import { hash } from "../domain/hash.ts";
+import { renderConstraintText } from "./clue-language.ts";
 
 export const CLUE_LANGUAGE_VERSION = "yokaiba-clue-prose-v11";
 // Keep variant assignments stable when prose changes; advance this only when

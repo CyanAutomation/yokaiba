@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRateLimiter, restRateLimitConfiguration, type RateLimitDecision } from "../worker/rate-limit.js";
-import { GeneratedPuzzleCache, generatedPuzzleCacheKey, cachedGeneratedPuzzle, cacheGeneratedPuzzle, cachePublicGet } from "../worker/cache.js";
+import { createRateLimiter, restRateLimitConfiguration, type RateLimitDecision } from "../worker/rate-limit.ts";
+import { GeneratedPuzzleCache, generatedPuzzleCacheKey, cachedGeneratedPuzzle, cacheGeneratedPuzzle, cachePublicGet } from "../worker/cache.ts";
 
 test("createRateLimiter enforces small limits and reports remaining/reset", () => {
   let now = 1_000_000;

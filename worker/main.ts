@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
-import { createCachedPublicWorker, createWorker, type Env } from "./index.js";
-import { isFetchEntrypoint } from "./entrypoint.js";
+import { createCachedPublicWorker, createWorker, type Env } from "./index.ts";
+import { isFetchEntrypoint } from "./entrypoint.ts";
 
 const cachedPublicWorker = createCachedPublicWorker();
 

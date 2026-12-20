@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { outcomeRoute } from "../src/api/outcome-route.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { issuePuzzleToken } from "../src/api/puzzle-token.js";
+import { outcomeRoute } from "../src/api/outcome-route.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { issuePuzzleToken } from "../src/api/puzzle-token.ts";
 
 const templates = new Map([[tournamentOrderTemplate.id, tournamentOrderTemplate]]);
 const tokenSecret = "outcome-token-secret";

@@ -1,5 +1,5 @@
-import type { PuzzleTemplate } from "../domain/types.js";
-import { createChampionshipCategories, createDifficultyCalibration, createTemplateMetadata } from "./template-builders.js";
+import type { PuzzleTemplate } from "../domain/types.ts";
+import { createChampionshipCategories, createDifficultyCalibration, createTemplateMetadata } from "./template-builders.ts";
 
 /** A gentler 5x5, three-category transition into the Championship Circuit. */
 export const championshipBridgeTemplate: PuzzleTemplate = {

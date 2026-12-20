@@ -1,8 +1,8 @@
-import type { Clue, Difficulty, GeneratedPuzzle, PuzzleTemplate } from "../domain/types.js";
-import type { PuzzleSolver } from "../domain/puzzle-solver.js";
-import { exhaustivePuzzleSolver } from "../constraints/solver.js";
-import { DEFAULT_DIFFICULTY_MODEL, DEFAULT_DIFFICULTY_MODEL_VERSION, DifficultyUnavailableError, generatePuzzle, generatePuzzleForRequest } from "./generator.js";
-import { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.js";
+import type { Clue, Difficulty, GeneratedPuzzle, PuzzleTemplate } from "../domain/types.ts";
+import type { PuzzleSolver } from "../domain/puzzle-solver.ts";
+import { exhaustivePuzzleSolver } from "../constraints/solver.ts";
+import { DEFAULT_DIFFICULTY_MODEL, DEFAULT_DIFFICULTY_MODEL_VERSION, DifficultyUnavailableError, generatePuzzle, generatePuzzleForRequest } from "./generator.ts";
+import { evaluateHumanDeductionTraceV5 } from "./human-deduction-v5.ts";
 
 export type ClueLogicalContribution = "uniqueness-critical" | "no-guess-critical" | "not-essential";
 

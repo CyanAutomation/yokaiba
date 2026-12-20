@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { PuzzleTemplate } from "../src/domain/types.js";
-import { countSolutions, MAX_SUPPORTED_ROWS, satisfiesConstraint } from "../src/constraints/solver.js";
+import type { PuzzleTemplate } from "../src/domain/types.ts";
+import { countSolutions, MAX_SUPPORTED_ROWS, satisfiesConstraint } from "../src/constraints/solver.ts";
 
 test("solver handles the maximum supported row count", () => {
   assert.equal(MAX_SUPPORTED_ROWS, 5);

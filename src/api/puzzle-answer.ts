@@ -1,5 +1,5 @@
-import type { GeneratedPuzzle, Solution } from "../domain/types.js";
-import { validatePuzzleAnswer } from "./puzzle-answer-validation.js";
+import type { GeneratedPuzzle, Solution } from "../domain/types.ts";
+import { validatePuzzleAnswer } from "./puzzle-answer-validation.ts";
 
 function sameSolution(left: Solution, right: Solution): boolean {
   const categories = Object.keys(left.assignments);

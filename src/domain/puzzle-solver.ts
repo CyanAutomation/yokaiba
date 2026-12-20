@@ -1,4 +1,4 @@
-import type { Clue, PuzzleSpec, Solution } from "./types.js";
+import type { Clue, PuzzleSpec, Solution } from "./types.ts";
 
 /**
  * A deterministic puzzle-solving capability consumed by generation and quality

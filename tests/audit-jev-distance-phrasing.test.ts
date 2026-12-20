@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
-import type { AuditedClue } from "../scripts/audit-jev-support.js";
+import type { AuditedClue } from "../scripts/audit-jev-support.ts";
 import {
   assertDistanceComparisonOutputPaths,
   assertDistanceComparisonConfiguration,
@@ -12,9 +12,9 @@ import {
   readDistanceComparisonCheckpoint,
   writeDistanceComparisonCheckpoint,
   type DistanceComparisonCheckpoint,
-} from "../scripts/audit-jev-distance-checkpoint.js";
-import { buildDistancePhrasingPairs, renderDistanceComparisonMarkdown, selectAdverseDistanceExamples, summarizeDistanceMetric } from "../scripts/audit-jev-distance-phrasing-support.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
+} from "../scripts/audit-jev-distance-checkpoint.ts";
+import { buildDistancePhrasingPairs, renderDistanceComparisonMarkdown, selectAdverseDistanceExamples, summarizeDistanceMetric } from "../scripts/audit-jev-distance-phrasing-support.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
 
 function distanceClue(overrides: Partial<AuditedClue> = {}): AuditedClue {
   return {

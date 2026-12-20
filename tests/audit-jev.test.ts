@@ -3,12 +3,12 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
-import { exhaustivePuzzleSolver } from "../src/constraints/solver.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
-import type { ClueConstraint, Difficulty, PuzzleTemplate } from "../src/index.js";
-import { parseAuditArguments } from "../scripts/audit-jev-arguments.js";
+import { exhaustivePuzzleSolver } from "../src/constraints/solver.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
+import type { ClueConstraint, Difficulty, PuzzleTemplate } from "../src/index.ts";
+import { parseAuditArguments } from "../scripts/audit-jev-arguments.ts";
 import {
   applyJevAnswers,
   applyJevPuzzleAnswers,
@@ -47,7 +47,7 @@ import {
   type AuditedPuzzle,
   type JevAuditReport,
   type JevRunConfiguration,
-} from "../scripts/audit-jev-support.js";
+} from "../scripts/audit-jev-support.ts";
 
 const clue = (): AuditedClue => ({
   templateId: "test-template",

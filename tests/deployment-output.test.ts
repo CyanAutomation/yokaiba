@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { parseWranglerDeploymentUrl } from "../scripts/deployment-output.js";
+import { parseWranglerDeploymentUrl } from "../scripts/deployment-output.ts";
 
 test("deployment output parser selects the last direct Worker deployment", () => {
   const output = [
@@ -62,7 +62,7 @@ test("deployment entry point publishes the validated Worker URL for workflow con
   writeFileSync(githubOutputPath, "");
 
   try {
-    const result = spawnSync(process.execPath, ["--import", "tsx", "scripts/record-deployment-output.mts"], {
+    const result = spawnSync(process.execPath, ["scripts/record-deployment-output.mts"], {
       cwd: process.cwd(),
       encoding: "utf8",
       env: {

@@ -1,17 +1,17 @@
-import { createRestRouter } from "../src/api/router.js";
-import type { PuzzleSolver } from "../src/domain/puzzle-solver.js";
-import { SOLVER_VERSION } from "../src/generation/generator.js";
-import { RUST_WASM_SOLVER_VERSION } from "../src/constraints/rust-solver.js";
-import { createUtcpManual, DEFAULT_PUBLIC_API_BASE_URL } from "../src/utcp/manual.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { championshipBridgeTemplate } from "../src/templates/championship-bridge.js";
-import { json } from "../src/api/json-response.js";
-import { DEFAULT_PUZZLE_TOKEN_TTL_SECONDS, MAX_PUZZLE_TOKEN_TTL_SECONDS } from "../src/api/puzzle-token.js";
-import { emitDifficultyGeneration } from "./difficulty-telemetry.js";
-import { createPuzzleFeedbackSink, type D1DatabaseLike } from "./puzzle-feedback-storage.js";
+import { createRestRouter } from "../src/api/router.ts";
+import type { PuzzleSolver } from "../src/domain/puzzle-solver.ts";
+import { SOLVER_VERSION } from "../src/generation/generator.ts";
+import { RUST_WASM_SOLVER_VERSION } from "../src/constraints/rust-solver.ts";
+import { createUtcpManual, DEFAULT_PUBLIC_API_BASE_URL } from "../src/utcp/manual.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { championshipBridgeTemplate } from "../src/templates/championship-bridge.ts";
+import { json } from "../src/api/json-response.ts";
+import { DEFAULT_PUZZLE_TOKEN_TTL_SECONDS, MAX_PUZZLE_TOKEN_TTL_SECONDS } from "../src/api/puzzle-token.ts";
+import { emitDifficultyGeneration } from "./difficulty-telemetry.ts";
+import { createPuzzleFeedbackSink, type D1DatabaseLike } from "./puzzle-feedback-storage.ts";
 import {
   createRateLimiter,
   restRateLimitConfiguration,
@@ -19,8 +19,8 @@ import {
   type RateLimitDecision,
   type RateLimiter,
   type RateLimitStore,
-} from "./rate-limit.js";
-export type { RateLimiter, RateLimitStore } from "./rate-limit.js";
+} from "./rate-limit.ts";
+export type { RateLimiter, RateLimitStore } from "./rate-limit.ts";
 
 export interface Env {
   /** Canonical HTTPS origin advertised in UTCP HTTP call templates. */
@@ -149,8 +149,8 @@ export interface WorkerOptions {
   rustSolverLoader?: () => Promise<PuzzleSolver>;
   cachedPublicFetch?: (request: Request, ctx: ExecutionContext) => Promise<Response>;
 }
-import { GeneratedPuzzleCache, generatedPuzzleCacheKey, cachedGeneratedPuzzle, cacheGeneratedPuzzle, cachePublicGet } from "./cache.js";
-export { GeneratedPuzzleCache } from "./cache.js";
+import { GeneratedPuzzleCache, generatedPuzzleCacheKey, cachedGeneratedPuzzle, cacheGeneratedPuzzle, cachePublicGet } from "./cache.ts";
+export { GeneratedPuzzleCache } from "./cache.ts";
 
 function configuredOrigins(rawOrigins: string | undefined) {
   return (rawOrigins ?? "").split(",").map(value => value.trim()).filter(Boolean);
@@ -253,7 +253,7 @@ async function loadGenerationSolver(
 ): Promise<PuzzleSolver | undefined> {
   if (path !== "/v1/puzzles/generate" || solverVersion !== RUST_WASM_SOLVER_VERSION) return undefined;
   if (options.rustSolverLoader) return options.rustSolverLoader();
-  const runtime = await import("../src/constraints/rust-solver-runtime.js");
+  const runtime = await import("../src/constraints/rust-solver-runtime.ts");
   return runtime.rustWasmPuzzleSolver;
 }
 
