@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { feedbackRoute, type PuzzleFeedbackRecord } from "../src/api/feedback-route.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { issuePuzzleToken } from "../src/api/puzzle-token.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
+import { feedbackRoute, type PuzzleFeedbackRecord } from "../src/api/feedback-route.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { issuePuzzleToken } from "../src/api/puzzle-token.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
 
 const secret = "feedback-route-test-secret";
 const templateMap = new Map([[tournamentOrderTemplate.id, tournamentOrderTemplate]]);

@@ -1,4 +1,4 @@
-import type { Difficulty } from "../domain/types.js";
+import type { Difficulty } from "../domain/types.ts";
 
 const MAX_GENERATION_FIELD_LENGTH = 128;
 

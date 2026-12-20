@@ -5,14 +5,14 @@ import {
   DifficultyUnavailableError,
   generatePuzzle,
   generatePuzzleForRequest,
-} from "../src/generation/generator.js";
-import { DIFFICULTY_MODEL_VERSION } from "../src/generation/difficulty-assessment.js";
-import { DIFFICULTY_MODEL_V5 } from "../src/generation/difficulty-profile.js";
-import { championshipBridgeTemplate } from "../src/templates/championship-bridge.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
+} from "../src/generation/generator.ts";
+import { DIFFICULTY_MODEL_VERSION } from "../src/generation/difficulty-assessment.ts";
+import { DIFFICULTY_MODEL_V5 } from "../src/generation/difficulty-profile.ts";
+import { championshipBridgeTemplate } from "../src/templates/championship-bridge.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
 import {
   buildDifficultyV5AuditMarkdown,
   clueMetadata,
@@ -20,7 +20,7 @@ import {
   summarizeDifficultyV5Template,
   type DifficultyV5AuditSample,
   type DifficultyV5TargetSample,
-} from "./audit-difficulty-v5-support.js";
+} from "./audit-difficulty-v5-support.ts";
 
 const templates = [
   tournamentOrderTemplate,
@@ -130,7 +130,7 @@ const report = {
     seedPrefix,
     legacyModel: DIFFICULTY_MODEL_VERSION,
     v5Model: DIFFICULTY_MODEL_V5,
-    v5Bands: (await import("../src/generation/difficulty-profile.js")).DIFFICULTY_BANDS_V5,
+    v5Bands: (await import("../src/generation/difficulty-profile.ts")).DIFFICULTY_BANDS_V5,
     note: "Paired scores use the same v4-generated clue set; targeted selection is measured separately.",
   },
   templates: summaries,

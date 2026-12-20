@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createUtcpManual } from "../src/utcp/manual.js";
-import { createCachedPublicWorker, createWorker } from "../worker/index.js";
+import { createUtcpManual } from "../src/utcp/manual.ts";
+import { createCachedPublicWorker, createWorker } from "../worker/index.ts";
 
 const BASE_URL = "https://yokaiba.example";
 

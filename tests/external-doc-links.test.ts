@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import test from "node:test";
-import { checkExternalLinks, extractExternalLinks, readDocumentationMarkdown } from "../scripts/check-external-doc-links.js";
+import { checkExternalLinks, extractExternalLinks, readDocumentationMarkdown } from "../scripts/check-external-doc-links.ts";
 
 test("documentation link inputs include README and nested Markdown files under docs", () => {
   const root = mkdtempSync(join(tmpdir(), "external-doc-links-test-"));

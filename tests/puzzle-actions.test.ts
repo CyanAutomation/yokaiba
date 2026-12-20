@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hintRoute, verificationRoute } from "../src/api/puzzle-action-routes.js";
-import { puzzleHint } from "../src/api/puzzle-hints.js";
-import { issuePuzzleToken } from "../src/api/puzzle-token.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
+import { hintRoute, verificationRoute } from "../src/api/puzzle-action-routes.ts";
+import { puzzleHint } from "../src/api/puzzle-hints.ts";
+import { issuePuzzleToken } from "../src/api/puzzle-token.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
 
 const routeSecret = "puzzle-action-route-test-secret";
 

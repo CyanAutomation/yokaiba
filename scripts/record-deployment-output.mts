@@ -1,5 +1,5 @@
 import { appendFileSync, readFileSync } from "node:fs";
-import { parseWranglerDeploymentUrl } from "./deployment-output.js";
+import { parseWranglerDeploymentUrl } from "./deployment-output.ts";
 
 const wranglerOutputPath = process.env.WRANGLER_OUTPUT_FILE_PATH;
 if (!wranglerOutputPath) throw new Error("WRANGLER_OUTPUT_FILE_PATH must identify Wrangler's output file");

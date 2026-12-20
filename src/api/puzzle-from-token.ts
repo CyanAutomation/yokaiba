@@ -1,8 +1,8 @@
-import { DifficultyUnavailableError, generatePuzzleForRequest } from "../generation/generator.js";
-import type { GeneratedPuzzle, PuzzleTemplate } from "../domain/types.js";
-import { verifyPuzzleToken, type PuzzleTokenSecrets } from "./puzzle-token.js";
-import { puzzleFingerprint } from "./puzzle-fingerprint.js";
-import { PuzzleActionError } from "./puzzle-action-error.js";
+import { DifficultyUnavailableError, generatePuzzleForRequest } from "../generation/generator.ts";
+import type { GeneratedPuzzle, PuzzleTemplate } from "../domain/types.ts";
+import { verifyPuzzleToken, type PuzzleTokenSecrets } from "./puzzle-token.ts";
+import { puzzleFingerprint } from "./puzzle-fingerprint.ts";
+import { PuzzleActionError } from "./puzzle-action-error.ts";
 
 /** v3-v6 preserve puzzle-solution semantics for tokens issued by older releases. */
 function supportsTokenGeneratorVersion(tokenVersion: string, generatedVersion: string) {

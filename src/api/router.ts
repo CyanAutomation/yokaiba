@@ -1,10 +1,10 @@
-import type { PuzzleTemplate } from "../domain/types.js";
-import type { RestRouterOptions } from "./router-options.js";
-export type { RestRouterOptions } from "./router-options.js";
-import { json } from "./json-response.js";
-import { createRestRoutes } from "./rest-routes.js";
-import { resolveRoute } from "./route-resolution.js";
-export { SCENARIOS_CACHE_CONTROL, VERSION_CACHE_CONTROL } from "./rest-routes.js";
+import type { PuzzleTemplate } from "../domain/types.ts";
+import type { RestRouterOptions } from "./router-options.ts";
+export type { RestRouterOptions } from "./router-options.ts";
+import { json } from "./json-response.ts";
+import { createRestRoutes } from "./rest-routes.ts";
+import { resolveRoute } from "./route-resolution.ts";
+export { SCENARIOS_CACHE_CONTROL, VERSION_CACHE_CONTROL } from "./rest-routes.ts";
 
 /** Runtime-neutral Fetch router; Worker and Node adapters can share it unchanged. */
 export function createRestRouter(templates: readonly PuzzleTemplate[], options: RestRouterOptions = {}) {

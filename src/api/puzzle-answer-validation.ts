@@ -1,4 +1,4 @@
-import type { PuzzleSpec, Solution } from "../domain/types.js";
+import type { PuzzleSpec, Solution } from "../domain/types.ts";
 
 function objectRecord(value: unknown, message: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError(message);

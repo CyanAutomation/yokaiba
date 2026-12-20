@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decodePuzzleTokenPayload, MAX_PUZZLE_TOKEN_TTL_SECONDS } from "../src/api/puzzle-token-payload.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { generatePuzzleForRequest } from "../src/generation/generator.js";
-import { puzzleFromToken } from "../src/api/puzzle-from-token.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { issuePuzzleToken, verifyPuzzleToken } from "../src/api/puzzle-token.js";
+import { decodePuzzleTokenPayload, MAX_PUZZLE_TOKEN_TTL_SECONDS } from "../src/api/puzzle-token-payload.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { generatePuzzleForRequest } from "../src/generation/generator.ts";
+import { puzzleFromToken } from "../src/api/puzzle-from-token.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { issuePuzzleToken, verifyPuzzleToken } from "../src/api/puzzle-token.ts";
 
 const secret = "test-token-secret";
 const encoder = new TextEncoder();

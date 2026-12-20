@@ -1,5 +1,5 @@
-import { waitForExpectedDeployment } from "./deployment-probe.mjs";
-import { readDeploymentConfig } from "./deployment-config.mjs";
+import { waitForExpectedDeployment } from "./deployment-probe.mts";
+import { readDeploymentConfig } from "./deployment-config.mts";
 
 const { baseUrl, expectedBuildVersion, expectedBuildSha } = readDeploymentConfig(process.env);
 

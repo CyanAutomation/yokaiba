@@ -13,7 +13,7 @@ import {
   type Clue,
   type PuzzleSolver,
   type PuzzleTemplate,
-} from "../src/index.js";
+} from "../src/index.ts";
 import {
   DifficultyUnavailableError,
   generatePuzzle,
@@ -22,12 +22,12 @@ import {
   generatePuzzleAtDifficultyV5,
   generatePuzzleAtDifficultyWithFallback,
   generatePuzzleForRequest,
-} from "../src/generation/generator.js";
-import { championshipBridgeTemplate } from "../src/templates/championship-bridge.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
+} from "../src/generation/generator.ts";
+import { championshipBridgeTemplate } from "../src/templates/championship-bridge.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
 
 const template: PuzzleTemplate = {
   id: "test-tournament",

@@ -1,6 +1,6 @@
-import { waitForExpectedDeployment } from "./deployment-probe.mjs";
-import { readDeploymentConfig } from "./deployment-config.mjs";
-import { deploymentSmokeCandidates, entityTagsMatchWeakly, formatSmokeFailure, probePublicGeneration } from "./deployment-smoke-support.mjs";
+import { waitForExpectedDeployment } from "./deployment-probe.mts";
+import { readDeploymentConfig } from "./deployment-config.mts";
+import { deploymentSmokeCandidates, entityTagsMatchWeakly, formatSmokeFailure, probePublicGeneration } from "./deployment-smoke-support.mts";
 
 const { baseUrl, expectedBuildVersion, expectedBuildSha } = readDeploymentConfig(process.env);
 

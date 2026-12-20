@@ -1,4 +1,4 @@
-import type { DifficultyProfileV1 } from "../generation/difficulty-profile.js";
+import type { DifficultyProfileV1 } from "../generation/difficulty-profile.ts";
 
 export interface Category {
   id: string;

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { publicPuzzleFields, publicSelectionDiagnostics } from "../src/api/public-puzzle.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
+import { publicPuzzleFields, publicSelectionDiagnostics } from "../src/api/public-puzzle.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
 
 test("public puzzle projection strips answer-bearing and unknown future fields", () => {
   const generated = generatePuzzle(tournamentOrderV2Template, "public-projection-contract", undefined, { difficultyModel: "v5" });

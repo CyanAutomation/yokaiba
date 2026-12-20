@@ -1,4 +1,4 @@
-import type { GeneratedPuzzle } from "../domain/types.js";
+import type { GeneratedPuzzle } from "../domain/types.ts";
 
 const PUZZLE_FINGERPRINT_VERSION = 1;
 

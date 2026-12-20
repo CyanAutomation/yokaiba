@@ -1,8 +1,8 @@
-import { auditTargetedDifficultyCorpus } from "../src/generation/audit.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { championshipBridgeTemplate } from "../src/templates/championship-bridge.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
+import { auditTargetedDifficultyCorpus } from "../src/generation/audit.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { championshipBridgeTemplate } from "../src/templates/championship-bridge.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
 
 const rawSampleSize = process.argv[2];
 const sampleSize = rawSampleSize === undefined ? undefined : Number(rawSampleSize);

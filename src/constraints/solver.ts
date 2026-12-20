@@ -1,7 +1,7 @@
-import type { Clue, PuzzleSpec, Solution } from "../domain/types.js";
-import type { PuzzleSolver } from "../domain/puzzle-solver.js";
-import { category, compileConstraints, type CompiledConstraint } from "./compiled-constraints.js";
-export { satisfiesConstraint } from "./compiled-constraints.js";
+import type { Clue, PuzzleSpec, Solution } from "../domain/types.ts";
+import type { PuzzleSolver } from "../domain/puzzle-solver.ts";
+import { category, compileConstraints, type CompiledConstraint } from "./compiled-constraints.ts";
+export { satisfiesConstraint } from "./compiled-constraints.ts";
 
 /** Inclusive row-count bounds supported by the exhaustive MVP solver. */
 export const MIN_SUPPORTED_ROWS = 2;

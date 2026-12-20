@@ -1,4 +1,4 @@
-import type { GeneratedPuzzle } from "../domain/types.js";
+import type { GeneratedPuzzle } from "../domain/types.ts";
 
 export type HintKind = "clue" | "elimination";
 

@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import type { PuzzleTemplate } from "../src/domain/types.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { createRestRouter } from "../src/api/router.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { issuePuzzleToken } from "../src/api/puzzle-token.js";
-import { generatedPuzzleCacheControl } from "../src/api/generation-route.js";
-import { parseYamlDocument } from "./helpers/yaml.js";
+import type { PuzzleTemplate } from "../src/domain/types.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { createRestRouter } from "../src/api/router.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { issuePuzzleToken } from "../src/api/puzzle-token.ts";
+import { generatedPuzzleCacheControl } from "../src/api/generation-route.ts";
+import { parseYamlDocument } from "./helpers/yaml.ts";
 
 type OpenApiObject = Record<string, any>;
 

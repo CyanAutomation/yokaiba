@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { parse } from "smol-toml";
-import { deploymentSmokeCandidates, entityTagsMatchWeakly, formatSmokeFailure, probePublicGeneration } from "../scripts/deployment-smoke-support.mjs";
+import { deploymentSmokeCandidates, entityTagsMatchWeakly, formatSmokeFailure, probePublicGeneration } from "../scripts/deployment-smoke-support.mts";
 
 test("conditional cache validation compares entity tags using HTTP weak comparison", () => {
   assert.equal(entityTagsMatchWeakly('"same-representation"', '"same-representation"'), true);

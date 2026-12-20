@@ -1,7 +1,7 @@
-import { parseCliOptions } from "./audit-jev-cli-arguments.js";
-import { readJsonFileIfExists, writeJsonFileAtomically } from "./audit-json-file.js";
-import type { AuditedClue } from "./audit-jev-support.js";
-import type { DistancePhrasingPair } from "./audit-jev-distance-phrasing-support.js";
+import { parseCliOptions } from "./audit-jev-cli-arguments.ts";
+import { readJsonFileIfExists, writeJsonFileAtomically } from "./audit-json-file.ts";
+import type { AuditedClue } from "./audit-jev-support.ts";
+import type { DistancePhrasingPair } from "./audit-jev-distance-phrasing-support.ts";
 
 export interface DistanceComparisonConfiguration {
   sourceReport: string;

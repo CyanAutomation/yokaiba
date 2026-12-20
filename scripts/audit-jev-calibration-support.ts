@@ -1,4 +1,4 @@
-import { JEV_REVIEW_THRESHOLDS, type AuditedClue } from "./audit-jev-support.js";
+import { JEV_REVIEW_THRESHOLDS, type AuditedClue } from "./audit-jev-support.ts";
 
 const HUMAN_CALIBRATION_METRICS = [
   "faithfulness",

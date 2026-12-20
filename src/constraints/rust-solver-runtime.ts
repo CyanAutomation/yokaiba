@@ -1,5 +1,5 @@
 import wasmModule from "../../rust/solver/target/wasm32-unknown-unknown/release/yokaiba_solver.wasm";
-import { createRustPuzzleSolver, type RustSolverWasmExports } from "./rust-solver.js";
+import { createRustPuzzleSolver, type RustSolverWasmExports } from "./rust-solver.ts";
 
 const instance = new WebAssembly.Instance(wasmModule);
 

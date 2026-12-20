@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { parseCliOptions } from "./audit-jev-cli-arguments.js";
-import { readJevAuditReport } from "./audit-jev-support.js";
-import { compareJevWithHumanCalibration, parseHumanCalibrationLabels, renderHumanCalibrationMarkdown } from "./audit-jev-calibration-support.js";
+import { parseCliOptions } from "./audit-jev-cli-arguments.ts";
+import { readJevAuditReport } from "./audit-jev-support.ts";
+import { compareJevWithHumanCalibration, parseHumanCalibrationLabels, renderHumanCalibrationMarkdown } from "./audit-jev-calibration-support.ts";
 
 function parseArguments(argv: readonly string[]) {
   const { values } = parseCliOptions(argv, ["--report", "--labels", "--out"]);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeGenerationParameters, parseGenerationQuery } from "../src/api/generation-query.js";
+import { normalizeGenerationParameters, parseGenerationQuery } from "../src/api/generation-query.ts";
 
 test("generation parameters accept optional difficulty and opt-in seed fallback", () => {
   assert.deepEqual(normalizeGenerationParameters({ templateId: "open-division-v2", seed: "cup-final" }), {

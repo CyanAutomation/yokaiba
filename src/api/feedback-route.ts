@@ -1,7 +1,7 @@
-import type { DifficultyLevel, PuzzleTemplate } from "../domain/types.js";
-import { json } from "./json-response.js";
-import { badRequest, readJsonBody } from "./request-utils.js";
-import { verifyPuzzleToken, type PuzzleTokenSecrets } from "./puzzle-token.js";
+import type { DifficultyLevel, PuzzleTemplate } from "../domain/types.ts";
+import { json } from "./json-response.ts";
+import { badRequest, readJsonBody } from "./request-utils.ts";
+import { verifyPuzzleToken, type PuzzleTokenSecrets } from "./puzzle-token.ts";
 
 const FEEDBACK_RATINGS = ["too_easy", "just_right", "too_hard"] as const;
 const FEEDBACK_REASONS = ["difficult_to_start", "confusing_clues", "too_many_deductions", "took_too_long", "other"] as const;

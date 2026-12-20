@@ -1,4 +1,4 @@
-import type { DifficultyLevel, GeneratedPuzzle, PuzzleTemplate } from "../src/domain/types.js";
+import type { DifficultyLevel, GeneratedPuzzle, PuzzleTemplate } from "../src/domain/types.ts";
 
 export interface DifficultyV5AuditArguments {
   samples: number;

@@ -1,9 +1,9 @@
-import type { GeneratedPuzzle } from "../domain/types.js";
-import { base64UrlEncode, isValidTokenSignature, signTokenPayload, tokenSecretList } from "./puzzle-token-crypto.js";
-import { puzzleFingerprint, selectedDifficultyModel } from "./puzzle-fingerprint.js";
-import { decodePuzzleTokenPayload, MAX_PUZZLE_TOKEN_TTL_SECONDS, type PuzzleTokenPayload, type VerifiedPuzzleTokenPayload } from "./puzzle-token-payload.js";
-export { MAX_PUZZLE_TOKEN_TTL_SECONDS } from "./puzzle-token-payload.js";
-export type { VerifiedPuzzleTokenPayload } from "./puzzle-token-payload.js";
+import type { GeneratedPuzzle } from "../domain/types.ts";
+import { base64UrlEncode, isValidTokenSignature, signTokenPayload, tokenSecretList } from "./puzzle-token-crypto.ts";
+import { puzzleFingerprint, selectedDifficultyModel } from "./puzzle-fingerprint.ts";
+import { decodePuzzleTokenPayload, MAX_PUZZLE_TOKEN_TTL_SECONDS, type PuzzleTokenPayload, type VerifiedPuzzleTokenPayload } from "./puzzle-token-payload.ts";
+export { MAX_PUZZLE_TOKEN_TTL_SECONDS } from "./puzzle-token-payload.ts";
+export type { VerifiedPuzzleTokenPayload } from "./puzzle-token-payload.ts";
 
 const encoder = new TextEncoder();
 export const DEFAULT_PUZZLE_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;

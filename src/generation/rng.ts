@@ -1,4 +1,4 @@
-import { hash } from "../domain/hash.js";
+import { hash } from "../domain/hash.ts";
 
 export function random(seed: string) {
   let state = hash(seed);

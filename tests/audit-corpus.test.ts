@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { exhaustivePuzzleSolver } from "../src/constraints/solver.js";
+import { exhaustivePuzzleSolver } from "../src/constraints/solver.ts";
 import {
   aggregateDifficultyAuditRecords,
   auditClueAblation,
@@ -10,12 +10,12 @@ import {
   auditTargetedDifficultyLevel,
   fallbackAttemptPercentiles,
   type DifficultyAuditRecord,
-} from "../src/generation/audit.js";
-import type { Difficulty, GeneratedPuzzle } from "../src/domain/types.js";
-import { DifficultyUnavailableError, generatePuzzleForRequest } from "../src/generation/generator.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
+} from "../src/generation/audit.ts";
+import type { Difficulty, GeneratedPuzzle } from "../src/domain/types.ts";
+import { DifficultyUnavailableError, generatePuzzleForRequest } from "../src/generation/generator.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
 
 const fourRowOpenDivisionAuditFixture = {
   ...openDivisionTemplate,

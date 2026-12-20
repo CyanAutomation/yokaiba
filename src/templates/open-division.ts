@@ -1,6 +1,6 @@
-import type { PuzzleTemplate } from "../domain/types.js";
-import { IJF_SENIOR_MENS_WEIGHT_CLASSES } from "../domain/ijf-weight-classes.js";
-import { createDifficultyCalibration, createTemplateMetadata } from "./template-builders.js";
+import type { PuzzleTemplate } from "../domain/types.ts";
+import { IJF_SENIOR_MENS_WEIGHT_CLASSES } from "../domain/ijf-weight-classes.ts";
+import { createDifficultyCalibration, createTemplateMetadata } from "./template-builders.ts";
 
 /** A five-judoka format that exercises the solver's supported maximum board size. */
 export const openDivisionTemplate: PuzzleTemplate = {

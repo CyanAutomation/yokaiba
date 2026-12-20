@@ -1,4 +1,4 @@
-import type { ClueConstraint, PuzzleTemplate } from "../domain/types.js";
+import type { ClueConstraint, PuzzleTemplate } from "../domain/types.ts";
 
 function capitalise(value: string) {
   return `${value[0]!.toUpperCase()}${value.slice(1)}`;

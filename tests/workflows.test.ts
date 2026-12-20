@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { validateSoyuzRunId } from "../scripts/validate-soyuz-run-id.js";
-import { validateSoyuzBaseUrl } from "../scripts/validate-soyuz-url.js";
-import { parseYamlDocument } from "./helpers/yaml.js";
+import { validateSoyuzRunId } from "../scripts/validate-soyuz-run-id.ts";
+import { validateSoyuzBaseUrl } from "../scripts/validate-soyuz-url.ts";
+import { parseYamlDocument } from "./helpers/yaml.ts";
 
 // Workflow behavior contracts are documented in docs/operations-and-deployment.md#github-workflow-policy.
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {

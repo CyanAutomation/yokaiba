@@ -8,9 +8,9 @@ import {
   summarizeNumbers,
   type DifficultyV5AuditSample,
   type DifficultyV5TargetSample,
-} from "../scripts/audit-difficulty-v5-support.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
+} from "../scripts/audit-difficulty-v5-support.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
 
 test("v5 audit arguments accept independent paired and targeted sample counts", () => {
   assert.deepEqual(parseDifficultyV5AuditArguments([]), { samples: 25, targetSamples: 25, outputBase: undefined });

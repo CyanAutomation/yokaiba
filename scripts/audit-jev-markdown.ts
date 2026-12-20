@@ -1,5 +1,5 @@
-import type { DifficultyCorpusAudit, TargetedDifficultyCorpusAudit } from "../src/index.js";
-import type { JevAuditReport, SemanticPuzzleEvidence } from "./audit-jev-support.js";
+import type { DifficultyCorpusAudit, TargetedDifficultyCorpusAudit } from "../src/index.ts";
+import type { JevAuditReport, SemanticPuzzleEvidence } from "./audit-jev-support.ts";
 
 function escapeTableCell(value: string) {
   return value.replaceAll("|", "\\|").replaceAll("\r", " ").replaceAll("\n", " ");

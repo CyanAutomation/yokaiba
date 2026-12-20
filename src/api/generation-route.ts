@@ -1,12 +1,12 @@
-import { DifficultyUnavailableError, generatePuzzleForRequest } from "../generation/generator.js";
-import { DEFAULT_PUZZLE_TOKEN_TTL_SECONDS, issuePuzzleTokenWithIdentity } from "./puzzle-token.js";
-import { json } from "./json-response.js";
-import type { GeneratedPuzzle, PuzzleTemplate } from "../domain/types.js";
-import { normalizeGenerationParameters } from "./generation-parameters.js";
-import { publicPuzzleFields, publicSelectionDiagnostics } from "./public-puzzle.js";
-import { parseGenerationQuery } from "./generation-query.js";
-import { badRequest, readJsonBody } from "./request-utils.js";
-import type { RestRouterOptions } from "./router-options.js";
+import { DifficultyUnavailableError, generatePuzzleForRequest } from "../generation/generator.ts";
+import { DEFAULT_PUZZLE_TOKEN_TTL_SECONDS, issuePuzzleTokenWithIdentity } from "./puzzle-token.ts";
+import { json } from "./json-response.ts";
+import type { GeneratedPuzzle, PuzzleTemplate } from "../domain/types.ts";
+import { normalizeGenerationParameters } from "./generation-parameters.ts";
+import { publicPuzzleFields, publicSelectionDiagnostics } from "./public-puzzle.ts";
+import { parseGenerationQuery } from "./generation-query.ts";
+import { badRequest, readJsonBody } from "./request-utils.ts";
+import type { RestRouterOptions } from "./router-options.ts";
 
 const MAX_GENERATED_PUZZLE_CACHE_TTL_SECONDS = 300;
 const TOKEN_EXPIRY_SAFETY_SECONDS = 1;

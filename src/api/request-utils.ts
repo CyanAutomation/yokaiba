@@ -1,5 +1,5 @@
-import { PuzzleActionError } from "./puzzle-action-error.js";
-import { json } from "./json-response.js";
+import { PuzzleActionError } from "./puzzle-action-error.ts";
+import { json } from "./json-response.ts";
 
 const MAX_GENERATION_BODY_BYTES = 16 * 1024;
 const INVALID_JSON_BODY_MESSAGE = "request body must be valid JSON";

@@ -1,13 +1,13 @@
-import type { PuzzleTemplate } from "../domain/types.js";
-import { GENERATOR_VERSION, SOLVER_VERSION } from "../generation/generator.js";
-import { scenarioSummary } from "../catalogue.js";
-import { generationRoute } from "./generation-route.js";
-import { outcomeRoute } from "./outcome-route.js";
-import { feedbackRoute } from "./feedback-route.js";
-import { hintRoute, verificationRoute } from "./puzzle-action-routes.js";
-import type { RestRouterOptions } from "./router-options.js";
-import { json } from "./json-response.js";
-import type { RouteHandler } from "./route-resolution.js";
+import type { PuzzleTemplate } from "../domain/types.ts";
+import { GENERATOR_VERSION, SOLVER_VERSION } from "../generation/generator.ts";
+import { scenarioSummary } from "../catalogue.ts";
+import { generationRoute } from "./generation-route.ts";
+import { outcomeRoute } from "./outcome-route.ts";
+import { feedbackRoute } from "./feedback-route.ts";
+import { hintRoute, verificationRoute } from "./puzzle-action-routes.ts";
+import type { RestRouterOptions } from "./router-options.ts";
+import { json } from "./json-response.ts";
+import type { RouteHandler } from "./route-resolution.ts";
 
 export const SCENARIOS_CACHE_CONTROL = "public, max-age=300, s-maxage=300, must-revalidate";
 export const VERSION_CACHE_CONTROL = "no-cache";

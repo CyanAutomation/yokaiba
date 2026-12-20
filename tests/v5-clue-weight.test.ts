@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Clue, ClueConstraint, DifficultyLevel } from "../src/domain/types.js";
-import { v5ClueWeight } from "../src/generation/v5-clue-weight.js";
+import type { Clue, ClueConstraint, DifficultyLevel } from "../src/domain/types.ts";
+import { v5ClueWeight } from "../src/generation/v5-clue-weight.ts";
 
 function clue(kind: ClueConstraint["kind"], id = `${kind}-clue-0`, leftCategory = "color", rightCategory = "pet"): Clue {
   const constraint: ClueConstraint = kind === "matches"

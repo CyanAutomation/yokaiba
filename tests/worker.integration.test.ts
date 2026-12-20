@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { exhaustivePuzzleSolver } from "../src/constraints/solver.js";
-import { RUST_WASM_SOLVER_VERSION } from "../src/constraints/rust-solver.js";
-import { issuePuzzleToken } from "../src/api/puzzle-token.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import worker, { createCachedPublicWorker, createWorker, GeneratedPuzzleCache } from "../worker/index.js";
-import { createRateLimiter } from "../worker/rate-limit.js";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { exhaustivePuzzleSolver } from "../src/constraints/solver.ts";
+import { RUST_WASM_SOLVER_VERSION } from "../src/constraints/rust-solver.ts";
+import { issuePuzzleToken } from "../src/api/puzzle-token.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import worker, { createCachedPublicWorker, createWorker, GeneratedPuzzleCache } from "../worker/index.ts";
+import { createRateLimiter } from "../worker/rate-limit.ts";
 
 test("version and readiness expose deployed build and rate-limit configuration", async () => {
   const isolatedWorker = createWorker({ rateLimiter: () => false });

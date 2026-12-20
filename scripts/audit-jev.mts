@@ -5,12 +5,12 @@ import {
   auditProductionDifficultyCorpus,
   auditClueAblation,
   type Clue,
-} from "../src/index.js";
-import { championshipBridgeTemplate } from "../src/templates/championship-bridge.js";
-import { championshipCircuitTemplate } from "../src/templates/championship-circuit.js";
-import { openDivisionTemplate } from "../src/templates/open-division.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
-import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.js";
+} from "../src/index.ts";
+import { championshipBridgeTemplate } from "../src/templates/championship-bridge.ts";
+import { championshipCircuitTemplate } from "../src/templates/championship-circuit.ts";
+import { openDivisionTemplate } from "../src/templates/open-division.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
+import { tournamentOrderV2Template } from "../src/templates/tournament-order-v2.ts";
 import {
   applyJevAnswers,
   applyJevPuzzleAnswers,
@@ -46,7 +46,7 @@ import {
   type AuditedPuzzle,
   type JevAuditReport,
   type JevRunConfiguration,
-} from "./audit-jev-support.js";
+} from "./audit-jev-support.ts";
 
 const ENDPOINT = "https://openrouter.ai/api/alpha/decisions";
 const templates = [tournamentOrderTemplate, tournamentOrderV2Template, openDivisionTemplate, championshipBridgeTemplate, championshipCircuitTemplate];

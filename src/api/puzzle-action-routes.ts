@@ -1,9 +1,9 @@
-import type { PuzzleTemplate } from "../domain/types.js";
-import { puzzleFromToken } from "./puzzle-from-token.js";
-import { puzzleHint, type HintKind } from "./puzzle-hints.js";
-import { verifyPuzzleAnswer } from "./puzzle-answer.js";
-import { json } from "./json-response.js";
-import { badRequest, readJsonBody } from "./request-utils.js";
+import type { PuzzleTemplate } from "../domain/types.ts";
+import { puzzleFromToken } from "./puzzle-from-token.ts";
+import { puzzleHint, type HintKind } from "./puzzle-hints.ts";
+import { verifyPuzzleAnswer } from "./puzzle-answer.ts";
+import { json } from "./json-response.ts";
+import { badRequest, readJsonBody } from "./request-utils.ts";
 
 function requestedHintKind(value: unknown): HintKind {
   const kind = value === undefined ? "clue" : value;

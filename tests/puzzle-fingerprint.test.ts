@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { puzzleFingerprint } from "../src/api/puzzle-fingerprint.js";
-import { generatePuzzle } from "../src/generation/generator.js";
-import { tournamentOrderTemplate } from "../src/templates/tournament-order.js";
+import { puzzleFingerprint } from "../src/api/puzzle-fingerprint.ts";
+import { generatePuzzle } from "../src/generation/generator.ts";
+import { tournamentOrderTemplate } from "../src/templates/tournament-order.ts";
 
 test("the fingerprint is stable for identical generated puzzles and changes with puzzle identity inputs", async () => {
   const first = generatePuzzle(tournamentOrderTemplate, "fingerprint-stable");

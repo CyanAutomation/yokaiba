@@ -1,5 +1,5 @@
-import type { Difficulty, DifficultyLevel } from "../domain/types.js";
-import type { HumanDeductionTraceV5 } from "./human-deduction-v5.js";
+import type { Difficulty, DifficultyLevel } from "../domain/types.ts";
+import type { HumanDeductionTraceV5 } from "./human-deduction-v5.ts";
 
 export const DIFFICULTY_MODEL_V5 = "yokaiba-difficulty-v5" as const;
 export const DIFFICULTY_PROFILE_VERSION = "yokaiba-difficulty-profile-v1" as const;

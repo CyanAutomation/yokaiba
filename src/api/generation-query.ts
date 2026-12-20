@@ -1,6 +1,6 @@
-import { normalizeGenerationParameters, type GenerationParameters } from "./generation-parameters.js";
-export { normalizeGenerationParameters } from "./generation-parameters.js";
-export type { GenerationParameters } from "./generation-parameters.js";
+import { normalizeGenerationParameters, type GenerationParameters } from "./generation-parameters.ts";
+export { normalizeGenerationParameters } from "./generation-parameters.ts";
+export type { GenerationParameters } from "./generation-parameters.ts";
 
 function queryBoolean(value: string | null): boolean | undefined {
   if (value === null) return undefined;
