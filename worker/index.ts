@@ -12,6 +12,7 @@ import { json } from "../src/api/json-response.ts";
 import { DEFAULT_PUZZLE_TOKEN_TTL_SECONDS, MAX_PUZZLE_TOKEN_TTL_SECONDS } from "../src/api/puzzle-token.ts";
 import { emitDifficultyGeneration } from "./difficulty-telemetry.ts";
 import { createPuzzleFeedbackSink, type D1DatabaseLike } from "./puzzle-feedback-storage.ts";
+import { renderDocsDocument } from "./docs-ui.ts";
 import {
   createRateLimiter,
   restRateLimitConfiguration,
@@ -66,77 +67,7 @@ const templates = [tournamentOrderV2Template, tournamentOrderTemplate, openDivis
 
 // JSON response builder provided by src/api/json-response.ts
 
-const docsDocument = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="REST API and UTCP documentation for Yokaiba." />
-  <title>Yokaiba API documentation</title>
-  <style>
-    :root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
-    body { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-    header { margin-bottom: 2.5rem; }
-    h1, h2 { line-height: 1.2; }
-    h1 { margin-bottom: .35rem; }
-    p { max-width: 72ch; }
-    a { color: #1674d1; }
-    nav, .links { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; }
-    .links { margin: 1.25rem 0 2rem; }
-    table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; }
-    th, td { text-align: left; vertical-align: top; padding: .7rem; border-bottom: 1px solid #8886; }
-    th { font-size: .9rem; }
-    code { font: .92em ui-monospace, monospace; overflow-wrap: anywhere; }
-    .method { display: inline-block; min-width: 3.3em; font-weight: 700; }
-    .note { padding: .8rem 1rem; border-left: 3px solid #1674d1; background: #8881; }
-    @media (max-width: 600px) { body { padding: 1.25rem .8rem 3rem; } th, td { padding: .55rem .35rem; } }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>Yokaiba API</h1>
-    <p>Build judo logic-grid puzzle experiences with the REST API, or connect a UTCP client to discover and call Yokaiba tools directly.</p>
-    <nav aria-label="API specifications and guides">
-      <a href="/openapi/v1.yaml">REST OpenAPI specification</a>
-      <a href="/openapi/chatgpt-actions-v1.yaml">ChatGPT Actions specification</a>
-      <a href="https://github.com/CyanAutomation/yokaiba/blob/main/docs/api-usage.md">REST usage guide</a>
-      <a href="/utcp">UTCP manual</a>
-      <a href="https://github.com/CyanAutomation/yokaiba/blob/main/docs/operations-and-deployment.md#utcp-tool-discovery">UTCP setup</a>
-    </nav>
-  </header>
-
-  <main>
-    <section aria-labelledby="rest-title">
-      <h2 id="rest-title">REST API</h2>
-      <p>REST endpoints return JSON. Puzzle generation and public catalogue endpoints are available without authentication. Answer verification and hints require a configured <code>PUZZLE_TOKEN_SECRET</code> and the token returned with a generated puzzle.</p>
-      <table>
-        <thead><tr><th scope="col">Method</th><th scope="col">Endpoint</th><th scope="col">Description</th></tr></thead>
-        <tbody>
-          <tr><td><span class="method">GET</span></td><td><a href="/healthz"><code>/healthz</code></a></td><td>Check that the service is responding.</td></tr>
-          <tr><td><span class="method">GET</span></td><td><a href="/readyz"><code>/readyz</code></a></td><td>Check service readiness and configured providers.</td></tr>
-          <tr><td><span class="method">GET</span></td><td><a href="/v1/scenarios"><code>/v1/scenarios</code></a></td><td>List available puzzle scenarios and board categories.</td></tr>
-          <tr><td><span class="method">GET</span></td><td><a href="/v1/capabilities"><code>/v1/capabilities</code></a></td><td>Discover supported features and difficulty ranges.</td></tr>
-          <tr><td><span class="method">GET</span></td><td><a href="/v1/version"><code>/v1/version</code></a></td><td>Get service, generator, and solver versions.</td></tr>
-          <tr><td><span class="method">GET · POST</span></td><td><code>/v1/puzzles/generate</code></td><td>Generate a puzzle. GET supports deterministic, cacheable requests; POST supports JSON bodies.</td></tr>
-          <tr><td><span class="method">POST</span></td><td><code>/v1/puzzles/verify</code></td><td>Verify submitted answers using a puzzle token.</td></tr>
-          <tr><td><span class="method">POST</span></td><td><code>/v1/puzzles/hint</code></td><td>Request a bounded hint using a puzzle token.</td></tr>
-          <tr><td><span class="method">POST</span></td><td><code>/v1/events</code></td><td>Record an anonymous puzzle outcome for calibration.</td></tr>
-          <tr><td><span class="method">POST</span></td><td><code>/v1/feedback</code></td><td>Store anonymous difficulty feedback for a signed generated puzzle.</td></tr>
-        </tbody>
-      </table>
-      <h3>Generate a puzzle</h3>
-      <p>Use a template ID from <code>/v1/scenarios</code> and a seed to make a reproducible request:</p>
-      <pre><code>curl 'https://yokaiba.scheimann.workers.dev/v1/puzzles/generate?templateId=tournament-order-v2&amp;seed=first-puzzle'</code></pre>
-      <p class="note">The generated response contains the puzzle and a token for later verification or hints. It does not include the hidden solution.</p>
-    </section>
-
-    <section aria-labelledby="utcp-title">
-      <h2 id="utcp-title">UTCP</h2>
-      <p>Fetch the <a href="/utcp">UTCP manual</a> to discover tool schemas and direct HTTP call templates. UTCP clients call the REST endpoints themselves; puzzle actions require a token returned during generation.</p>
-    </section>
-  </main>
-</body>
-</html>`;
+const docsDocument = renderDocsDocument();
 
 export interface WorkerOptions {
   localRateLimitStore?: RateLimitStore;
