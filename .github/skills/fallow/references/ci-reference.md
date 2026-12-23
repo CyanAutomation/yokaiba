@@ -13,9 +13,20 @@ Run commands through the repository's local executable:
 ./node_modules/.bin/fallow dupes --format json --quiet
 ./node_modules/.bin/fallow health --format json --quiet --explain
 ./node_modules/.bin/fallow audit --format json --quiet --staged
-git fetch origin main
-base="$(git merge-base HEAD origin/main)"
-./node_modules/.bin/fallow audit --format json --quiet --base "$base"
+```
+
+For the complete branch audit, set `TARGET_BRANCH` to the confirmed PR target branch name (for example, `export TARGET_BRANCH=main` only for a PR targeting `main`). Ensure `origin` is the target repository; the fetch uses `FETCH_HEAD` from the explicitly fetched branch, not a possibly stale tracking ref. No target defaults are assumed.
+
+```sh
+(
+  set -e
+  : "${TARGET_BRANCH:?Set TARGET_BRANCH to the PR's actual target branch}"
+  git check-ref-format "refs/heads/$TARGET_BRANCH"
+  git fetch --no-tags origin "refs/heads/$TARGET_BRANCH"
+  base="$(git merge-base HEAD FETCH_HEAD)"
+  test -n "$base"
+  ./node_modules/.bin/fallow audit --format json --quiet --base "$base"
+)
 ```
 
 - `fallow` runs the combined analysis.
