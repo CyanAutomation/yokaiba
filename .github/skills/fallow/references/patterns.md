@@ -12,11 +12,17 @@ Read the issue arrays and analysis status. Trace potentially used exports, files
 
 ## Review changed code
 
+Stage the intended changes before each commit; audit the complete committed branch before pushing:
+
 ```sh
-./node_modules/.bin/fallow audit --format json --quiet --base origin/main
+npm run fallow:audit -- --staged --format json
+git fetch origin main
+base="$(git merge-base HEAD origin/main)"
+npm run test:coverage
+npm run fallow:audit -- --base "$base" --coverage coverage/coverage-final.json --format json
 ```
 
-Confirm `origin/main` is present and current. This audit is scoped to changed files; it does not establish that the rest of the project is clean.
+Use the actual PR target if it is not `origin/main`. Stop on a failed fetch, missing merge base, failed test or invalid audit. Use freshly collected coverage. Read the structured verdict; exit 0 can mean clean or warning. These changed-code audits do not establish that the rest of the project is clean.
 
 ## Preview and apply cleanup
 

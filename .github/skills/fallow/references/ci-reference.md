@@ -1,6 +1,6 @@
 # Fallow CLI reference for this repository
 
-This quick reference is checked against the Fallow version resolved by this repository's lockfile (currently 3.43.2). The installed binary's `--help` and `schema` output take precedence if the lockfile changes.
+This quick reference is checked against the Fallow version resolved by this repository's lockfile (3.58.0 when this guidance was updated). The installed binary's `--help` and `schema` output take precedence if the lockfile changes.
 
 ## Common commands
 
@@ -12,7 +12,10 @@ Run commands through the repository's local executable:
 ./node_modules/.bin/fallow dead-code --format json --quiet --unused-exports
 ./node_modules/.bin/fallow dupes --format json --quiet
 ./node_modules/.bin/fallow health --format json --quiet --explain
-./node_modules/.bin/fallow audit --format json --quiet --base origin/main
+./node_modules/.bin/fallow audit --format json --quiet --staged
+git fetch origin main
+base="$(git merge-base HEAD origin/main)"
+./node_modules/.bin/fallow audit --format json --quiet --base "$base"
 ```
 
 - `fallow` runs the combined analysis.
@@ -27,7 +30,7 @@ Run commands through the repository's local executable:
 
 Use `--format json --quiet` for machine-readable results. JSON is written to stdout; diagnostics remain on stderr. Preserve both streams and the process status.
 
-- 0: analysis completed without an error-level finding.
+- 0: analysis completed without an error-level finding; inspect the verdict for warnings.
 - 1: findings or a requested gate failure; inspect the JSON report.
 - 2: execution error, such as invalid configuration or parse failure.
 
