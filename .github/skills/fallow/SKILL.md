@@ -30,7 +30,7 @@ This repository declares Fallow in `devDependencies` and locks it through `packa
 ./node_modules/.bin/fallow dead-code --format json --quiet
 ```
 
-Use `package-lock.json` as the version source of truth; update this skill's references when the lockfile changes. The current lockfile resolves Fallow to 3.43.2. Check the installed CLI's `--help` or `schema` output when a flag or output field is unclear; online references may describe another release. In other repositories, use that project's package manager and locked local binary. Do not silently install or run an unpinned copy just to satisfy this skill.
+Use `package-lock.json` as the version source of truth; update this skill's references when the lockfile changes. Read the current lockfile's exact version (3.58.0 when this guidance was updated). Check the installed CLI's `--help` or `schema` output when a flag or output field is unclear; online references may describe another release. In other repositories, use that project's package manager and locked local binary. Do not silently install or run an unpinned copy just to satisfy this skill.
 
 ## Read results without hiding failures
 
@@ -45,6 +45,10 @@ Use JSON when interpreting results programmatically. Fallow writes JSON to stdou
 A CI step may need to upload a report when the quality gate returns 1. Preserve the report and status, allow that expected status deliberately, and still fail on runtime errors such as exit 2 or missing output.
 
 Use `--explain` when the metric definitions or interpretation are needed. Treat the output schema as versioned; do not assume fields from another Fallow release.
+
+## Review both staged and full-branch changes
+
+Use the staged audit before committing and the complete, coverage-aware branch audit before pushing, as described in [the repository agent guide](../../../AGENTS.md). The staged result alone does not prove that earlier commits on the branch are clean. Exit 0 may include warnings; inspect the structured verdict.
 
 ## Scope findings carefully
 
