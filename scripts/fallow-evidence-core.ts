@@ -141,7 +141,7 @@ export function isPullRequestEvent(raw: string, eventName?: string): boolean {
 export function isPushEvent(raw: string, eventName?: string): boolean {
   const event = parseJson(raw, "GitHub event");
   if (event.pull_request !== undefined) return false;
-  return eventName === "push" || event.before !== undefined || event.after !== undefined;
+  return eventName === "push" || (event.ref !== undefined && (event.before !== undefined || event.after !== undefined));
 }
 
 export function selectConfiguredTargetBranch(...candidates: readonly (string | undefined)[]): string | undefined {

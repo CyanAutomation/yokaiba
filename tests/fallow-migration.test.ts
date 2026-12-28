@@ -512,7 +512,9 @@ test("main push events use exact before and after commits and reject incomplete 
   const event = JSON.stringify({ ref: "refs/heads/main", before, after, deleted: false });
   assert.equal(isPushEvent(event, "push"), true);
   assert.equal(isPushEvent(event, "workflow_call"), true);
-  assert.equal(isPushEvent(JSON.stringify({ before }), "workflow_call"), true, "partial push payloads must fail validation, not use explicit-target fallback");
+  assert.equal(isPushEvent(JSON.stringify({ ref: "refs/heads/main", before }), "workflow_call"), true, "partial push payloads with a push ref must fail validation, not use explicit-target fallback");
+  assert.equal(isPushEvent(JSON.stringify({ before }), "push"), true, "an explicitly named push event must fail validation when its ref is missing");
+  assert.equal(isPushEvent(JSON.stringify({ before, after }), "workflow_dispatch"), false, "commit fields without a push ref must not classify a generic event as a push");
   assert.equal(isPushEvent(JSON.stringify({ ref: "refs/heads/main" }), "workflow_dispatch"), false);
   assert.deepEqual(validatePushEvent(event, "main", after, after), { targetBranch: "main", before, after });
   assert.throws(() => validatePushEvent(event, "release", after, after), /target branch/i);
