@@ -357,13 +357,15 @@ test("version identity probe times out with exact expected and observed metadata
 test("version identity probe fails closed on malformed bodies and non-retryable statuses", async () => {
   let requests = 0;
   let sleeps = 0;
+  let malformedRequestSignal: AbortSignal | undefined;
 
   await assert.rejects(
     waitForExpectedVersion({
       baseUrl: "https://deployment.example",
       ...expected,
-      fetchImpl: () => {
+      fetchImpl: (_url, init) => {
         requests += 1;
+        malformedRequestSignal = init.signal ?? undefined;
         return Promise.resolve(new Response("not-json", { status: 200, headers: { "x-request-id": "malformed-request", "cf-ray": "malformed-ray" } }));
       },
       sleep: async () => { sleeps += 1; },
@@ -372,6 +374,7 @@ test("version identity probe fails closed on malformed bodies and non-retryable 
   );
   assert.equal(requests, 1);
   assert.equal(sleeps, 0);
+  assert.equal(malformedRequestSignal?.aborted, true);
 
   await assert.rejects(
     waitForExpectedVersion({

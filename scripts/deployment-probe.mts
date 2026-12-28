@@ -163,6 +163,7 @@ async function withinDeadline<T>(
       controller.abort();
       throw createTimeoutError();
     }
+    controller.abort();
     throw error;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
