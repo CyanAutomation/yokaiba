@@ -108,14 +108,19 @@ test("deployment probe stops immediately on a non-retryable status", async () =>
 });
 
 test("deployment probe fails closed on malformed health JSON with request and Ray IDs", async () => {
+  let requestSignal: AbortSignal | undefined;
   await assert.rejects(
     waitForExpectedDeployment({
       baseUrl: "https://deployment.example",
       ...expected,
-      fetchImpl: () => Promise.resolve(new Response("not-json", { status: 200, headers: { "x-request-id": "health-malformed", "cf-ray": "health-ray" } })),
+      fetchImpl: (_url, init) => {
+        requestSignal = init.signal ?? undefined;
+        return Promise.resolve(new Response("not-json", { status: 200, headers: { "x-request-id": "health-malformed", "cf-ray": "health-ray" } }));
+      },
     }),
     /\/healthz returned malformed JSON.*x-request-id: health-malformed.*cf-ray: health-ray/,
   );
+  assert.equal(requestSignal?.aborted, true);
 });
 
 test("deployment probe reports sanitized context for network failures", async () => {
@@ -204,7 +209,7 @@ test("version identity probe rejects an exact response received after the deadli
         return Promise.resolve(version("1.2.3", "abc123", "late-current-request", "late-current-ray"));
       },
     }),
-    /deployment version probe timed out/,
+    /deployment version probe timed out.*expected: \{"serviceVersion":"1\.2\.3","buildSha":"abc123"\}.*last received: \{"serviceVersion":null,"buildSha":null\}.*response status: 200.*x-request-id: late-current-request.*cf-ray: late-current-ray/,
   );
   assert.equal(requestSignal?.aborted, true);
 });
@@ -288,6 +293,33 @@ test("version identity probe times out if the response body never finishes", { t
       },
     }),
     /deployment version probe timed out.*x-request-id: body-stall-request.*cf-ray: body-stall-ray/,
+  );
+  assert.equal(requestSignal?.aborted, true);
+});
+
+test("version identity probe reports its deadline when abort rejects the pending body read", { timeout: 500 }, async () => {
+  let requestSignal: AbortSignal | undefined;
+  let bodyController: ReadableStreamDefaultController<Uint8Array> | undefined;
+  const response = new Response(new ReadableStream<Uint8Array>({
+    start: controller => { bodyController = controller; },
+  }), {
+    headers: { "content-type": "application/json", "x-request-id": "aborted-body-request", "cf-ray": "aborted-body-ray" },
+  });
+
+  await assert.rejects(
+    waitForExpectedVersion({
+      baseUrl: "https://deployment.example",
+      ...expected,
+      timeoutMs: 20,
+      fetchImpl: (_url, init) => {
+        requestSignal = init.signal ?? undefined;
+        requestSignal?.addEventListener("abort", () => {
+          bodyController?.error(new DOMException("The operation was aborted", "AbortError"));
+        }, { once: true });
+        return Promise.resolve(response);
+      },
+    }),
+    /deployment version probe timed out.*x-request-id: aborted-body-request.*cf-ray: aborted-body-ray/,
   );
   assert.equal(requestSignal?.aborted, true);
 });

@@ -160,10 +160,10 @@ async function withinDeadline<T>(
     return await Promise.race([operation(), deadlineReached]);
   } catch (error) {
     if (timedOut || now() >= deadline) {
-      controller.abort();
+      if (!controller.signal.aborted) controller.abort();
       throw createTimeoutError();
     }
-    controller.abort();
+    if (!controller.signal.aborted) controller.abort();
     throw error;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
@@ -204,7 +204,7 @@ function createProbeTimeout(context: ProbeContext, last: LastDeploymentProbe): E
 }
 
 function ensureWithinDeadline(context: ProbeContext, controller: AbortController, last: LastDeploymentProbe): void {
-  if (context.now() < context.deadline) return;
+  if (context.deadline - context.now() > 0) return;
   controller.abort();
   throw createProbeTimeout(context, last);
 }
@@ -239,7 +239,7 @@ function assertRetryableResponse(
   last: LastDeploymentProbe,
   controller: AbortController,
 ): void {
-  if (RETRYABLE_ROLLOUT_STATUSES.has(last.responseStatus as number)) return;
+  if (typeof last.responseStatus === "number" && RETRYABLE_ROLLOUT_STATUSES.has(last.responseStatus)) return;
   controller.abort();
   throw new Error(
     `${context.path} returned non-retryable status ${last.responseStatus} ` +
