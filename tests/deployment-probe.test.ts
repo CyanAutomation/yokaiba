@@ -189,6 +189,109 @@ test("version identity probe uses cache-busting no-cache requests and accepts an
   assert.equal((await result.clone().json() as Record<string, unknown>).buildSha, expected.expectedBuildSha);
 });
 
+test("version identity probe rejects an exact response received after the deadline", async () => {
+  let elapsed = 0;
+  let requestSignal: AbortSignal | undefined;
+  await assert.rejects(
+    waitForExpectedVersion({
+      baseUrl: "https://deployment.example",
+      ...expected,
+      timeoutMs: 100,
+      now: () => elapsed,
+      fetchImpl: (_url, init) => {
+        requestSignal = init.signal ?? undefined;
+        elapsed = 100;
+        return Promise.resolve(version("1.2.3", "abc123", "late-current-request", "late-current-ray"));
+      },
+    }),
+    /deployment version probe timed out/,
+  );
+  assert.equal(requestSignal?.aborted, true);
+});
+
+test("version identity probe rejects an exact identity parsed after the deadline", async () => {
+  let elapsed = 0;
+  let requestSignal: AbortSignal | undefined;
+  const response = version("1.2.3", "abc123", "late-body-request", "late-body-ray");
+  response.clone = () => ({
+    json: async () => {
+      elapsed = 100;
+      return { serviceVersion: "1.2.3", buildSha: "abc123" };
+    },
+  }) as Response;
+
+  await assert.rejects(
+    waitForExpectedVersion({
+      baseUrl: "https://deployment.example",
+      ...expected,
+      timeoutMs: 100,
+      now: () => elapsed,
+      fetchImpl: (_url, init) => {
+        requestSignal = init.signal ?? undefined;
+        return Promise.resolve(response);
+      },
+    }),
+    /deployment version probe timed out.*serviceVersion":"1\.2\.3".*buildSha":"abc123".*late-body-request.*late-body-ray/,
+  );
+  assert.equal(requestSignal?.aborted, true);
+});
+
+test("version identity probe aborts and times out while fetch is still pending", { timeout: 500 }, async () => {
+  let requestSignal: AbortSignal | undefined;
+  await assert.rejects(
+    waitForExpectedVersion({
+      baseUrl: "https://deployment.example",
+      ...expected,
+      timeoutMs: 20,
+      fetchImpl: (_url, init) => {
+        requestSignal = init.signal ?? undefined;
+        return new Promise<Response>(() => {});
+      },
+    }),
+    /deployment version probe timed out/,
+  );
+  assert.equal(requestSignal?.aborted, true);
+});
+
+test("health identity probe uses the same abortable hard deadline for pending fetches", { timeout: 500 }, async () => {
+  let requestSignal: AbortSignal | undefined;
+  await assert.rejects(
+    waitForExpectedDeployment({
+      baseUrl: "https://deployment.example",
+      ...expected,
+      timeoutMs: 20,
+      fetchImpl: (_url, init) => {
+        requestSignal = init.signal ?? undefined;
+        return new Promise<Response>(() => {});
+      },
+    }),
+    /deployment health probe timed out/,
+  );
+  assert.equal(requestSignal?.aborted, true);
+});
+
+test("version identity probe times out if the response body never finishes", { timeout: 500 }, async () => {
+  let requestSignal: AbortSignal | undefined;
+  const response = new Response(new ReadableStream({ start() {} }), {
+    headers: { "content-type": "application/json", "x-request-id": "body-stall-request", "cf-ray": "body-stall-ray" },
+  });
+  response.clone = () => ({ json: () => new Promise<unknown>(() => {}) }) as Response;
+
+  await assert.rejects(
+    waitForExpectedVersion({
+      baseUrl: "https://deployment.example",
+      ...expected,
+      timeoutMs: 20,
+      fetchImpl: (_url, init) => {
+        requestSignal = init.signal ?? undefined;
+        return Promise.resolve(response);
+      },
+    }),
+    /deployment version probe timed out.*x-request-id: body-stall-request.*cf-ray: body-stall-ray/,
+  );
+  assert.equal(requestSignal?.aborted, true);
+});
+
 test("version identity probe retries a stale second read after the health probe matched", async () => {
   const requests: Array<{ url: URL; init: RequestInit }> = [];
   const responses = [

@@ -20,6 +20,13 @@ type IdentityInspector = (
   expectedBuildSha: string,
 ) => Promise<IdentityInspection>;
 
+class DeploymentProbeTimeoutError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DeploymentProbeTimeoutError";
+  }
+}
+
 export interface WaitForExpectedDeploymentOptions {
   baseUrl: URL | string;
   expectedBuildVersion: string;
@@ -121,13 +128,156 @@ function timeoutError(
   expectedBuildSha: string,
   last: LastDeploymentProbe,
 ): Error {
-  return new Error(`${probeName} timed out (origin: ${origin}; ${identityDetails(expectedBuildVersion, expectedBuildSha, last)})`);
+  return new DeploymentProbeTimeoutError(
+    `${probeName} timed out (origin: ${origin}; ${identityDetails(expectedBuildVersion, expectedBuildSha, last)})`,
+  );
+}
+
+async function withinDeadline<T>(
+  operation: () => Promise<T>,
+  deadline: number,
+  now: () => number,
+  controller: AbortController,
+  createTimeoutError: () => Error,
+): Promise<T> {
+  const remainingMs = deadline - now();
+  if (remainingMs <= 0) {
+    controller.abort();
+    throw createTimeoutError();
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  const deadlineReached = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      reject(createTimeoutError());
+    }, remainingMs);
+  });
+
+  try {
+    return await Promise.race([operation(), deadlineReached]);
+  } catch (error) {
+    if (timedOut || now() >= deadline) {
+      controller.abort();
+      throw createTimeoutError();
+    }
+    throw error;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 interface WaitForIdentityOptions extends WaitForExpectedDeploymentOptions {
   probeName: string;
   path: "/healthz" | "/v1/version";
   inspect: IdentityInspector;
+}
+
+interface ProbeContext {
+  origin: string;
+  path: "/healthz" | "/v1/version";
+  probeName: string;
+  expectedBuildVersion: string;
+  expectedBuildSha: string;
+  deadline: number;
+  fetchImpl: NonNullable<WaitForExpectedDeploymentOptions["fetchImpl"]>;
+  now: () => number;
+  inspect: IdentityInspector;
+}
+
+interface ProbeAttemptResult {
+  last: LastDeploymentProbe;
+  matchedResponse?: Response;
+}
+
+function createProbeTimeout(context: ProbeContext, last: LastDeploymentProbe): Error {
+  return timeoutError(
+    context.probeName,
+    context.origin,
+    context.expectedBuildVersion,
+    context.expectedBuildSha,
+    last,
+  );
+}
+
+function ensureWithinDeadline(context: ProbeContext, controller: AbortController, last: LastDeploymentProbe): void {
+  if (context.now() < context.deadline) return;
+  controller.abort();
+  throw createProbeTimeout(context, last);
+}
+
+async function fetchProbeResponse(
+  context: ProbeContext,
+  url: URL,
+  attempt: number,
+  controller: AbortController,
+  last: LastDeploymentProbe,
+): Promise<Response> {
+  try {
+    return await withinDeadline(
+      () => context.fetchImpl(url, { headers: { "cache-control": "no-cache" }, signal: controller.signal }),
+      context.deadline,
+      context.now,
+      controller,
+      () => createProbeTimeout(context, last),
+    );
+  } catch (error) {
+    if (error instanceof DeploymentProbeTimeoutError) throw error;
+    throw new Error(
+      `${context.path} fetch failed (origin: ${context.origin}; attempt: ${attempt}; ` +
+        `${identityDetails(context.expectedBuildVersion, context.expectedBuildSha, last)})`,
+      { cause: error },
+    );
+  }
+}
+
+function assertRetryableResponse(context: ProbeContext, last: LastDeploymentProbe): void {
+  if (RETRYABLE_ROLLOUT_STATUSES.has(last.responseStatus as number)) return;
+  throw new Error(
+    `${context.path} returned non-retryable status ${last.responseStatus} ` +
+      `(origin: ${context.origin}; ${identityDetails(context.expectedBuildVersion, context.expectedBuildSha, last)})`,
+  );
+}
+
+async function inspectProbeResponse(
+  context: ProbeContext,
+  response: Response,
+  controller: AbortController,
+  last: LastDeploymentProbe,
+): Promise<IdentityInspection> {
+  const inspected = await withinDeadline(
+    () => context.inspect(response, context.origin, context.expectedBuildVersion, context.expectedBuildSha),
+    context.deadline,
+    context.now,
+    controller,
+    () => createProbeTimeout(context, last),
+  );
+  ensureWithinDeadline(context, controller, inspected.last);
+  return inspected;
+}
+
+async function runIdentityAttempt(
+  context: ProbeContext,
+  url: URL,
+  attempt: number,
+  priorLast: LastDeploymentProbe,
+): Promise<ProbeAttemptResult> {
+  const controller = new AbortController();
+  const response = await fetchProbeResponse(context, url, attempt, controller, priorLast);
+  const responseLast = lastProbe(response);
+  ensureWithinDeadline(context, controller, responseLast);
+  if (!response.ok) {
+    assertRetryableResponse(context, responseLast);
+    return { last: responseLast };
+  }
+
+  const inspected = await inspectProbeResponse(context, response, controller, responseLast);
+  return {
+    last: inspected.last,
+    matchedResponse: inspected.matches ? response : undefined,
+  };
 }
 
 async function waitForExpectedIdentity({
@@ -143,8 +293,17 @@ async function waitForExpectedIdentity({
   path,
   inspect,
 }: WaitForIdentityOptions): Promise<Response> {
-  const origin = new URL(baseUrl).origin;
-  const deadline = now() + timeoutMs;
+  const context: ProbeContext = {
+    origin: new URL(baseUrl).origin,
+    path,
+    probeName,
+    expectedBuildVersion,
+    expectedBuildSha,
+    deadline: now() + timeoutMs,
+    fetchImpl,
+    now,
+    inspect,
+  };
   let attempt = 0;
   let last: LastDeploymentProbe = {
     serviceVersion: undefined,
@@ -155,27 +314,15 @@ async function waitForExpectedIdentity({
   };
 
   while (true) {
-    const url = new URL(path, origin);
+    if (context.deadline - context.now() <= 0) throw createProbeTimeout(context, last);
+    const url = new URL(path, context.origin);
     url.searchParams.set("deployment-probe", `${now()}-${attempt++}`);
-    let response: Response;
-    try {
-      response = await fetchImpl(url, { headers: { "cache-control": "no-cache" } });
-    } catch (error) {
-      throw new Error(`${path} fetch failed (origin: ${origin}; attempt: ${attempt}; ${identityDetails(expectedBuildVersion, expectedBuildSha, last)})`, { cause: error });
-    }
-    if (!response.ok) {
-      last = lastProbe(response);
-      if (!RETRYABLE_ROLLOUT_STATUSES.has(response.status)) {
-        throw new Error(`${path} returned non-retryable status ${response.status} (origin: ${origin}; ${identityDetails(expectedBuildVersion, expectedBuildSha, last)})`);
-      }
-    } else {
-      const inspected = await inspect(response, origin, expectedBuildVersion, expectedBuildSha);
-      last = inspected.last;
-      if (inspected.matches) return response;
-    }
+    const result = await runIdentityAttempt(context, url, attempt, last);
+    last = result.last;
+    if (result.matchedResponse) return result.matchedResponse;
 
-    const remainingMs = deadline - now();
-    if (remainingMs <= 0) throw timeoutError(probeName, origin, expectedBuildVersion, expectedBuildSha, last);
+    const remainingMs = context.deadline - context.now();
+    if (remainingMs <= 0) throw createProbeTimeout(context, last);
     await sleep(Math.min(intervalMs, remainingMs));
   }
 }
