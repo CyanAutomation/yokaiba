@@ -95,7 +95,7 @@ test("the v4 config preserves the v3 boundary map and explicit error severities"
   assert.equal(v4.rules["boundary-violation"], "error");
   assert.equal(v4.rules["boundary-coverage"], "error");
   assert.equal(v4.rules["boundary-call-violation"], "error");
-  assert.equal(v4.rules["policy-violation"], "off");
+  assert.equal(v4.rules["policy-violation"], undefined);
   assert.deepEqual(v4.health, { maxCyclomatic: 20, maxCognitive: 15, maxCrap: 30, maxUnitSize: 60 });
   for (const rule of formerlyErrorRules) assert.equal(v4.rules[rule], "error", `${rule} must keep its v3 error severity`);
 });

@@ -4,7 +4,6 @@
     "boundary-violation": "error",
     "boundary-coverage": "error",
     "boundary-call-violation": "error",
-    "policy-violation": "off",
     "duplicate-export": "error",
     "dynamic-segment-name-conflict": "error",
     "high-cognitive-complexity": "error",
