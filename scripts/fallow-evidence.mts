@@ -13,18 +13,23 @@ import {
   validateHealthReport,
   validateCliSchemaResult,
   isPullRequestEvent,
+  isPushEvent,
+  selectConfiguredTargetBranch,
   validatePullRequestEvent,
+  validatePushCommitRange,
+  validatePushEvent,
   type CliSchemaEvidence,
   type PullRequestEventEvidence,
+  type PushEventEvidence,
 } from "./fallow-evidence-core.ts";
 
-interface PullRequestIdentity {
+interface AuditIdentity {
   readonly targetBranch: string;
   readonly targetBase: string;
   readonly mergeBase: string;
   readonly analyzedHead: string;
-  readonly pullRequestHead: string;
-  readonly source: "github-event" | "explicit-target-branch";
+  readonly expectedHead: string;
+  readonly source: "pull-request-event" | "push-event" | "explicit-target-branch";
 }
 
 function git(args: readonly string[]): string {
@@ -43,26 +48,23 @@ function fullSha(value: unknown, label: string): string {
   return value.toLowerCase();
 }
 
-function readEventIdentity(analyzedHead: string): PullRequestEventEvidence | undefined {
+function eventPayload(): string | undefined {
   const eventPath = process.env.GITHUB_EVENT_PATH;
-  if (!eventPath) return undefined;
-  const eventContents = readFileSync(eventPath, "utf8");
-  if (!isPullRequestEvent(eventContents, process.env.GITHUB_EVENT_NAME)) return undefined;
-  return validatePullRequestEvent(eventContents, process.env.TARGET_BRANCH, process.env.GITHUB_SHA, analyzedHead);
+  if (eventPath) return readFileSync(eventPath, "utf8");
+  if (["pull_request", "pull_request_target", "push"].includes(process.env.GITHUB_EVENT_NAME ?? "")) {
+    throw new Error(`GitHub ${process.env.GITHUB_EVENT_NAME} event payload is missing`);
+  }
+  return undefined;
 }
 
-function configuredTargetBranch(event: PullRequestEventEvidence | undefined): string | undefined {
-  return event?.targetBranch ?? process.env.GITHUB_BASE_REF ?? process.env.TARGET_BRANCH;
+function configuredTargetBranch(eventBranch?: string): string | undefined {
+  return selectConfiguredTargetBranch(eventBranch, process.env.GITHUB_BASE_REF, process.env.TARGET_BRANCH);
 }
 
 function validateTargetBranch(targetBranch: string | undefined): string {
   if (!targetBranch) throw new Error("Set TARGET_BRANCH or run in a pull_request workflow before auditing Fallow");
   git(["check-ref-format", `refs/heads/${targetBranch}`]);
   return targetBranch;
-}
-
-function resolveTargetBranch(event: PullRequestEventEvidence | undefined): string {
-  return validateTargetBranch(configuredTargetBranch(event));
 }
 
 function fetchRemoteTargetBase(targetBranch: string): string {
@@ -96,44 +98,67 @@ function finalizeIdentity(
   targetBranch: string,
   analyzedHead: string,
   targetBase: string,
-  pullRequestHead: string,
-  source: PullRequestIdentity["source"],
-): PullRequestIdentity {
+  expectedHead: string,
+  source: AuditIdentity["source"],
+  expectedMergeBase?: string,
+): AuditIdentity {
   const mergeBaseLines = git(["merge-base", "--all", analyzedHead, targetBase]).split(/\r?\n/).filter(Boolean);
   const identity = validateCommitIdentity({
-    head: pullRequestHead,
+    head: expectedHead,
     base: targetBase,
     mergeBases: mergeBaseLines,
-    expectedHead: pullRequestHead,
+    expectedHead,
     expectedBase: targetBase,
+    expectedMergeBase,
   });
   return {
     targetBranch,
     targetBase: identity.base,
     mergeBase: identity.mergeBase,
     analyzedHead,
-    pullRequestHead: identity.head,
+    expectedHead: identity.head,
     source,
   };
 }
 
-function resolveEventIdentity(analyzedHead: string, event: PullRequestEventEvidence): PullRequestIdentity {
+function resolvePullRequestIdentity(analyzedHead: string, event: PullRequestEventEvidence): AuditIdentity {
   const targetBase = fetchTargetBase(event.targetBranch, event.base);
   validateMergeParents(event);
-  return finalizeIdentity(event.targetBranch, analyzedHead, targetBase, event.head, "github-event");
+  return finalizeIdentity(event.targetBranch, analyzedHead, targetBase, event.head, "pull-request-event", event.base);
 }
 
-function resolveExplicitIdentity(analyzedHead: string): PullRequestIdentity {
-  const targetBranch = resolveTargetBranch(undefined);
+function resolvePushIdentity(analyzedHead: string, event: PushEventEvidence): AuditIdentity {
+  const targetBranch = validateTargetBranch(event.targetBranch);
+  // The pushed ref already points at `after`; using it as the base would make this audit compare the commit to itself.
+  const mergeBases = git(["merge-base", "--all", event.after, event.before]).split(/\r?\n/).filter(Boolean);
+  const range = validatePushCommitRange({ before: event.before, after: event.after, mergeBases, expectedAfter: analyzedHead });
+  return finalizeIdentity(targetBranch, analyzedHead, range.before, range.after, "push-event", range.before);
+}
+
+function resolveExplicitIdentity(analyzedHead: string): AuditIdentity {
+  const targetBranch = validateTargetBranch(configuredTargetBranch());
   const targetBase = fetchTargetBase(targetBranch);
   return finalizeIdentity(targetBranch, analyzedHead, targetBase, analyzedHead, "explicit-target-branch");
 }
 
-function resolveIdentity(): PullRequestIdentity {
-  const analyzedHead = fullSha(git(["rev-parse", "HEAD"]), "analyzed HEAD");
-  const event = readEventIdentity(analyzedHead);
-  if (event) return resolveEventIdentity(analyzedHead, event);
+function resolveEventIdentity(analyzedHead: string, contents: string, eventName?: string): AuditIdentity {
+  if (isPullRequestEvent(contents, eventName)) {
+    const event = validatePullRequestEvent(contents, configuredTargetBranch(), process.env.GITHUB_SHA, analyzedHead);
+    return resolvePullRequestIdentity(analyzedHead, event);
+  }
+  if (isPushEvent(contents, eventName)) {
+    const event = validatePushEvent(contents, configuredTargetBranch(), process.env.GITHUB_SHA, analyzedHead);
+    return resolvePushIdentity(analyzedHead, event);
+  }
   return resolveExplicitIdentity(analyzedHead);
+}
+
+function resolveIdentity(): AuditIdentity {
+  const analyzedHead = fullSha(git(["rev-parse", "HEAD"]), "analyzed HEAD");
+  const contents = eventPayload();
+  return contents
+    ? resolveEventIdentity(analyzedHead, contents, process.env.GITHUB_EVENT_NAME)
+    : resolveExplicitIdentity(analyzedHead);
 }
 
 function cliPath(packageName: string): string {
@@ -211,7 +236,7 @@ async function versionSchema(
   return { ...result, schema };
 }
 
-function summaryMarkdown(identity: PullRequestIdentity, report: Record<string, unknown>): string {
+function summaryMarkdown(identity: AuditIdentity, report: Record<string, unknown>): string {
   const audits = object(report.audits, "Fallow audit summaries");
   const legacy = object(audits.v3Coverage, "legacy coverage audit summary");
   const coverage = object(audits.v4Coverage, "Fallow 4 coverage audit summary");
@@ -244,7 +269,7 @@ interface CapturedRuns {
   readonly noCoverageAudit: ProcessCapture;
 }
 
-async function captureRuns(directory: string, identity: PullRequestIdentity, coveragePath: string): Promise<CapturedRuns> {
+async function captureRuns(directory: string, identity: AuditIdentity, coveragePath: string): Promise<CapturedRuns> {
   const v3Path = cliPath("fallow-v3");
   const v4Path = cliPath("fallow");
   const v3Version = captureCliVersion(v3Path, "3.59.1", "fallow-v3", directory);
@@ -273,7 +298,7 @@ async function captureRuns(directory: string, identity: PullRequestIdentity, cov
   return { v3Version, v4Version, v3Schema, v4Schema, v3Health, v4Health, v3Audit, policy, coverageAudit, noCoverageAudit };
 }
 
-function validateRuns(identity: PullRequestIdentity, runs: CapturedRuns): Record<string, unknown> {
+function validateRuns(identity: AuditIdentity, runs: CapturedRuns): Record<string, unknown> {
   const v3Health = validateHealthReport(runs.v3Health.stdout, "3.59.1", 14, runs.v3Health.exitCode);
   const v4Health = validateHealthReport(runs.v4Health.stdout, "4.0.1", 1, runs.v4Health.exitCode);
   const healthParity = compareHealthReports(v3Health, v4Health);
@@ -303,7 +328,7 @@ function validateRuns(identity: PullRequestIdentity, runs: CapturedRuns): Record
   };
 }
 
-async function saveEvidence(directory: string, identity: PullRequestIdentity, summary: Record<string, unknown>): Promise<void> {
+async function saveEvidence(directory: string, identity: AuditIdentity, summary: Record<string, unknown>): Promise<void> {
   await writeCapture(directory, "summary.json", `${JSON.stringify(summary, null, 2)}\n`);
   const markdown = summaryMarkdown(identity, summary);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, markdown, "utf8");
@@ -319,7 +344,7 @@ function evidenceHasFailure(summary: Record<string, unknown>): boolean {
   return [policy, legacy, coverage, noCoverage].some((report) => report.exitCode !== 0);
 }
 
-async function captureAndValidateEvidence(directory: string, identity: PullRequestIdentity, coveragePath: string): Promise<void> {
+async function captureAndValidateEvidence(directory: string, identity: AuditIdentity, coveragePath: string): Promise<void> {
   const runs = await captureRuns(directory, identity, coveragePath);
   const summary = validateRuns(identity, runs);
   await saveEvidence(directory, identity, summary);
