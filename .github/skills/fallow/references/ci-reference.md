@@ -1,6 +1,6 @@
 # Fallow CLI reference for this repository
 
-This quick reference is checked against the Fallow version resolved by this repository's lockfile (3.58.0 when this guidance was updated). The installed binary's `--help` and `schema` output take precedence if the lockfile changes.
+The root `fallow` package is locked to 4.0.1 (CLI schema 2); the existing gate uses the `fallow-v3` alias locked to 3.59.1 (CLI schema 1). The installed binary's `--help` and `schema` output take precedence when a flag or report field changes.
 
 ## Common commands
 
@@ -10,10 +10,12 @@ Run commands through the repository's local executable:
 ./node_modules/.bin/fallow --format json --quiet
 ./node_modules/.bin/fallow dead-code --format json --quiet
 ./node_modules/.bin/fallow dead-code --format json --quiet --unused-exports
-./node_modules/.bin/fallow dupes --format json --quiet
+./node_modules/.bin/fallow duplication --format json --quiet
 ./node_modules/.bin/fallow health --format json --quiet --explain
 ./node_modules/.bin/fallow audit --format json --quiet --staged
 ```
+
+The repository's established health, audit, and Worker policy checks remain on Fallow 3 until actual captured fixture parity is established. Use `npm run fallow:health:v4`, `npm run fallow:audit:v4`, `npm run fallow:policy:v4`, and `npm run fallow:evidence` for the separate Fallow 4 comparison.
 
 For the complete branch audit, set `TARGET_BRANCH` to the confirmed PR target branch name (for example, `export TARGET_BRANCH=main` only for a PR targeting `main`). Ensure `origin` is the target repository; the fetch uses `FETCH_HEAD` from the explicitly fetched branch, not a possibly stale tracking ref. No target defaults are assumed.
 
@@ -31,7 +33,7 @@ For the complete branch audit, set `TARGET_BRANCH` to the confirmed PR target br
 
 - `fallow` runs the combined analysis.
 - `dead-code` reports unused files, exports, types, and dependencies.
-- `dupes` reports duplicated code.
+- `duplication` reports duplicated code.
 - `health` reports complexity and health metrics.
 - `audit` combines checks for changed files. Confirm the intended base ref exists first.
 - `fix --dry-run --no-create-config` previews changes without creating a fallback config. The fix command can also modify configuration; inspect the full preview. Use `fix --yes --no-create-config` only after reviewing it and when applying changes is within the user's request.

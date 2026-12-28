@@ -45,8 +45,24 @@ jobs:
       - run: npm run docs:check
       - run: npm run typecheck
       - run: npm run build
-      - run: npm run test:coverage
+      - id: coverage
+        run: npm run test:coverage
       - name: Report TypeScript health with coverage
         run: npm run fallow:health -- --coverage coverage/coverage-final.json
       - name: Audit changed code with Fallow
         run: npm run fallow:audit -- --coverage coverage/coverage-final.json --format compact --quiet
+      - name: Validate Fallow 4 evidence
+        if: ${{ always() && steps.coverage.outcome == 'success' }}
+        run: npm run fallow:evidence
+        env:
+          FALLOW_COVERAGE_PATH: coverage/coverage-final.json
+          FALLOW_EVIDENCE_DIR: ${{ runner.temp }}/fallow-evidence
+          TARGET_BRANCH: ${{ github.base_ref || 'main' }}
+      - name: Retain raw Fallow reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fallow-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fallow-evidence
+          if-no-files-found: error
+          retention-days: 7

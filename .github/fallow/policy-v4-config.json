@@ -1,0 +1,12 @@
+{
+  "minimumVersion": "4.0.1",
+  "rules": {
+    "policy-violation": "error"
+  },
+  "boundaries": {
+    "zones": [
+      { "name": "worker-runtime", "patterns": ["worker/**"] }
+    ]
+  },
+  "rulePacks": [".github/fallow/cloudflare-worker.json"]
+}
