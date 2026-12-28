@@ -27,9 +27,9 @@
     "fallow:health": "node scripts/fallow-v3.mts health --report-only",
     "fallow:health:v4": "fallow --config .github/fallow/v4-config.json health --report-only",
     "fallow:audit": "node scripts/fallow-v3.mts audit --gate new-only",
-    "fallow:audit:v4": "fallow --config .github/fallow/v4-config.json audit --gate new-only",
+    "fallow:audit:v4": "fallow --config .github/fallow/v4-config.json audit --gate new-only --fail-on-parse-error",
     "fallow:policy": "node scripts/fallow-v3.mts dead-code --config .github/fallow/policy-config.json --policy-violations --format compact --quiet",
-    "fallow:policy:v4": "fallow architecture --config .github/fallow/policy-v4-config.json --only-rules policy-violation --format json --quiet",
+    "fallow:policy:v4": "fallow architecture --config .github/fallow/policy-v4-config.json --only-rules policy-violation --fail-on-parse-error --format json --quiet",
     "fallow:evidence": "node scripts/fallow-evidence.mts",
     "deploy": "npm run solver:rust:build && wrangler deploy"
   },

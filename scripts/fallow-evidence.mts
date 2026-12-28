@@ -2,6 +2,7 @@ import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { resolveGitCommitPrefix } from "./fallow-git.ts";
 import { captureProcess as run, type ProcessCapture } from "./fallow-process.ts";
 import { runInTemporaryWorktree } from "./fallow-no-coverage.ts";
 import {
@@ -13,6 +14,7 @@ import {
   validateCliSchemaResult,
   isPullRequestEvent,
   validatePullRequestEvent,
+  type CliSchemaEvidence,
   type PullRequestEventEvidence,
 } from "./fallow-evidence-core.ts";
 
@@ -168,26 +170,26 @@ function healthArgs(coveragePath: string, config?: string): string[] {
   return [...args, "health", "--report-only", "--coverage", coveragePath, "--format", "json", "--quiet"];
 }
 
-function runAudit(base: string, coveragePath?: string): ProcessCapture {
-  const args = ["run", "--silent", "fallow:audit:v4", "--", "--base", base];
+function runAudit(base: string, coveragePath: string | undefined, failOnParseError: boolean): ProcessCapture {
+  const args = [cliPath("fallow"), "--config", ".github/fallow/v4-config.json", "audit", "--gate", "new-only", "--base", base];
   if (coveragePath) args.push("--coverage", coveragePath);
+  if (failOnParseError) args.push("--fail-on-parse-error");
   args.push("--format", "json", "--quiet");
-  return run("npm", args);
+  return run(process.execPath, args);
 }
 
 function runLegacyAudit(base: string, coveragePath: string): ProcessCapture {
   return run("npm", ["run", "--silent", "fallow:audit", "--", "--base", base, "--coverage", coveragePath, "--format", "json", "--quiet"]);
 }
 
-function runNoCoverageAudit(base: string, head: string): ProcessCapture {
+function runNoCoverageAudit(base: string, head: string, failOnParseError: boolean): ProcessCapture {
   const environment = { ...process.env };
   delete environment.FALLOW_COVERAGE;
   const cli = cliPath("fallow");
-  return runInTemporaryWorktree(process.cwd(), head, worktreeRoot => run(process.execPath, [
-    cli,
-    "--config", ".github/fallow/v4-config.json",
-    "audit", "--gate", "new-only", "--base", base, "--format", "json", "--quiet",
-  ], { cwd: worktreeRoot, env: environment }));
+  const args = [cli, "--config", ".github/fallow/v4-config.json", "audit", "--gate", "new-only", "--base", base];
+  if (failOnParseError) args.push("--fail-on-parse-error");
+  args.push("--format", "json", "--quiet");
+  return runInTemporaryWorktree(process.cwd(), head, worktreeRoot => run(process.execPath, args, { cwd: worktreeRoot, env: environment }));
 }
 
 async function verifyCoverage(path: string): Promise<void> {
@@ -202,7 +204,7 @@ async function versionSchema(
   expectedSchemaVersion: number,
   directory: string,
   label: string,
-): Promise<ProcessCapture & { schema: { version: string; schemaVersion: number } }> {
+): Promise<ProcessCapture & { schema: CliSchemaEvidence }> {
   const result = run(process.execPath, [path, "schema", "--cli-reference"]);
   await captureReport(directory, `${label}-cli-schema.json`, result);
   const schema = validateCliSchemaResult(result.stdout, result.exitCode, expectedVersion, expectedSchemaVersion);
@@ -232,8 +234,8 @@ function summaryMarkdown(identity: PullRequestIdentity, report: Record<string, u
 interface CapturedRuns {
   readonly v3Version: { version: string; stderr: string; exitCode: number };
   readonly v4Version: { version: string; stderr: string; exitCode: number };
-  readonly v3Schema: ProcessCapture & { schema: { version: string; schemaVersion: number } };
-  readonly v4Schema: ProcessCapture & { schema: { version: string; schemaVersion: number } };
+  readonly v3Schema: ProcessCapture & { schema: CliSchemaEvidence };
+  readonly v4Schema: ProcessCapture & { schema: CliSchemaEvidence };
   readonly v3Health: ProcessCapture;
   readonly v4Health: ProcessCapture;
   readonly v3Audit: ProcessCapture;
@@ -251,12 +253,15 @@ async function captureRuns(directory: string, identity: PullRequestIdentity, cov
     versionSchema(v3Path, "3.59.1", 1, directory, "fallow-v3"),
     versionSchema(v4Path, "4.0.1", 2, directory, "fallow-v4"),
   ]);
+  const v4ParseErrorGate = v4Schema.schema.supportsFailOnParseError;
   const v3Health = run(process.execPath, [v3Path, ...healthArgs(coveragePath)]);
   const v4Health = run(process.execPath, [v4Path, ...healthArgs(coveragePath, ".github/fallow/v4-config.json")]);
-  const policy = run(process.execPath, [v4Path, "architecture", "--config", ".github/fallow/policy-v4-config.json", "--only-rules", "policy-violation", "--format", "json", "--quiet"]);
+  const policyArgs = [v4Path, "architecture", "--config", ".github/fallow/policy-v4-config.json", "--only-rules", "policy-violation", "--format", "json", "--quiet"];
+  if (v4ParseErrorGate) policyArgs.push("--fail-on-parse-error");
+  const policy = run(process.execPath, policyArgs);
   const v3Audit = runLegacyAudit(identity.mergeBase, coveragePath);
-  const coverageAudit = runAudit(identity.mergeBase, coveragePath);
-  const noCoverageAudit = runNoCoverageAudit(identity.mergeBase, identity.analyzedHead);
+  const coverageAudit = runAudit(identity.mergeBase, coveragePath, v4ParseErrorGate);
+  const noCoverageAudit = runNoCoverageAudit(identity.mergeBase, identity.analyzedHead, v4ParseErrorGate);
   await Promise.all([
     captureReport(directory, "fallow-v3-health.json", v3Health),
     captureReport(directory, "fallow-v4-health.json", v4Health),
@@ -272,17 +277,25 @@ function validateRuns(identity: PullRequestIdentity, runs: CapturedRuns): Record
   const v3Health = validateHealthReport(runs.v3Health.stdout, "3.59.1", 14, runs.v3Health.exitCode);
   const v4Health = validateHealthReport(runs.v4Health.stdout, "4.0.1", 1, runs.v4Health.exitCode);
   const healthParity = compareHealthReports(v3Health, v4Health);
-  const v3Audit = validateAuditReport(runs.v3Audit.stdout, "3.59.1", 15, runs.v3Audit.exitCode, identity.mergeBase, identity.analyzedHead);
-  const policy = validateArchitectureReport(runs.policy.stdout, "4.0.1", 1, runs.policy.exitCode);
-  const coverageAudit = validateAuditReport(runs.coverageAudit.stdout, "4.0.1", 1, runs.coverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, "measured");
-  const noCoverageAudit = validateAuditReport(runs.noCoverageAudit.stdout, "4.0.1", 1, runs.noCoverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, "none");
+  const resolveCommitPrefix = (prefix: string): readonly string[] => resolveGitCommitPrefix(prefix);
+  const v3Audit = validateAuditReport(runs.v3Audit.stdout, "3.59.1", 15, runs.v3Audit.exitCode, identity.mergeBase, identity.analyzedHead, {
+    resolveCommitPrefix,
+  });
+  const parseErrorGateSupported = runs.v4Schema.schema.supportsFailOnParseError;
+  const policy = validateArchitectureReport(runs.policy.stdout, "4.0.1", 1, runs.policy.exitCode, parseErrorGateSupported);
+  const coverageAudit = validateAuditReport(runs.coverageAudit.stdout, "4.0.1", 1, runs.coverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, {
+    expectedCoverage: "measured", resolveCommitPrefix, requireParseErrorGate: parseErrorGateSupported,
+  });
+  const noCoverageAudit = validateAuditReport(runs.noCoverageAudit.stdout, "4.0.1", 1, runs.noCoverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, {
+    expectedCoverage: "none", resolveCommitPrefix, requireParseErrorGate: parseErrorGateSupported,
+  });
   return {
     evidenceSchemaVersion: 1,
     generatedAt: new Date().toISOString(),
     identity,
     tools: {
       v3: { ...runs.v3Version, cliSchemaVersion: runs.v3Schema.schema.schemaVersion, healthSchemaVersion: 14 },
-      v4: { ...runs.v4Version, cliSchemaVersion: runs.v4Schema.schema.schemaVersion, healthSchemaVersion: 1, auditSchemaVersion: 1, architectureSchemaVersion: 1 },
+      v4: { ...runs.v4Version, cliSchemaVersion: runs.v4Schema.schema.schemaVersion, supportsFailOnParseError: parseErrorGateSupported, healthSchemaVersion: 1, auditSchemaVersion: 1, architectureSchemaVersion: 1 },
     },
     healthParity,
     policy,
