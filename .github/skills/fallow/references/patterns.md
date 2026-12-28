@@ -4,7 +4,7 @@
 
 ```sh
 ./node_modules/.bin/fallow dead-code --format json --quiet
-./node_modules/.bin/fallow dupes --format json --quiet
+./node_modules/.bin/fallow duplication --format json --quiet
 ./node_modules/.bin/fallow health --format json --quiet --explain
 ```
 
@@ -34,6 +34,8 @@ Set `TARGET_BRANCH` to the confirmed PR target branch name (for example, `export
 ```
 
 Stop on a failed fetch, missing merge base, failed test or invalid audit. Use freshly collected coverage. Read the structured verdict; exit 0 can mean clean or warning. These changed-code audits do not establish that the rest of the project is clean.
+
+The repository keeps the existing Fallow 3 checks active while migration evidence is collected. To capture Fallow 4 health, architecture policy, and staged/full audits, run `npm run fallow:evidence` after generating coverage; it validates exact commit identity, versions, schemas, verdicts, and attribution counts and writes raw reports to `FALLOW_EVIDENCE_DIR`.
 
 ## Preview and apply cleanup
 

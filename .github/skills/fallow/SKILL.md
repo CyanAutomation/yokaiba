@@ -30,7 +30,7 @@ This repository declares Fallow in `devDependencies` and locks it through `packa
 ./node_modules/.bin/fallow dead-code --format json --quiet
 ```
 
-Use `package-lock.json` as the version source of truth; update this skill's references when the lockfile changes. Read the current lockfile's exact version (3.58.0 when this guidance was updated). Check the installed CLI's `--help` or `schema` output when a flag or output field is unclear; online references may describe another release. In other repositories, use that project's package manager and locked local binary. Do not silently install or run an unpinned copy just to satisfy this skill.
+The root `fallow` package is pinned to 4.0.1 and the `fallow-v3` npm alias pins the existing gate to 3.59.1. The repository's `fallow:health`, `fallow:audit`, and `fallow:policy` scripts keep using v3 until captured v3/v4 health evidence shows genuine parity. The v4 comparison scripts and `fallow:evidence` use the root v4 package. Check `package-lock.json` and the installed CLI's `schema` output when a flag or report field is unclear; schemas differ by command and version. In other repositories, use that project's package manager and locked local binary. Do not silently install or run an unpinned copy just to satisfy this skill.
 
 ## Read results without hiding failures
 
