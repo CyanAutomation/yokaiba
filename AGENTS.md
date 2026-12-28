@@ -1,5 +1,10 @@
 # AGENTS.md
 
+## Programmatic capability parity
+
+- For each meaningful user-visible data read or domain action, provide a documented, typed, tested programmatic equivalent where appropriate. Share domain logic, validation, and authorization across callers. Do not weaken authorization, expose privileged operations outside existing authorization/trust boundaries, or add endpoints for presentation-only behavior. New features should demonstrate parity or document a concise rationale.
+- This is a public puzzle service; keep REST, OpenAPI, and UTCP documentation aligned with the tested route implementations.
+
 ## Validation and Fallow changed-code review
 
 Follow [local development guidance](docs/development.md), including Node.js and Rust toolchain pins, and retain the existing validation, Worker runtime import policy and coverage-aware Fallow gates. Fallow's repository-specific skill is [documented here](.github/skills/fallow/SKILL.md).
