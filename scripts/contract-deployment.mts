@@ -1,4 +1,4 @@
-import { waitForExpectedDeployment } from "./deployment-probe.mts";
+import { waitForExpectedDeployment, waitForExpectedVersion } from "./deployment-probe.mts";
 import { readDeploymentConfig } from "./deployment-config.mts";
 
 const { baseUrl, expectedBuildVersion, expectedBuildSha } = readDeploymentConfig(process.env);
@@ -42,7 +42,9 @@ if (ready.status !== "ready"
   || !supportedRateLimitProvider(ready.generateRateLimitProvider)) {
   throw new Error("readiness does not satisfy the deployed contract");
 }
-const version = await requestObject("/v1/version");
+const versionResponse = await waitForExpectedVersion({ baseUrl, expectedBuildVersion, expectedBuildSha });
+const version = asRecord(await versionResponse.json());
+if (!version) throw new Error("/v1/version returned an invalid response body");
 if (version.serviceVersion !== expectedBuildVersion || version.buildSha !== expectedBuildSha) {
   throw new Error("version does not identify the deployment that this workflow released");
 }
