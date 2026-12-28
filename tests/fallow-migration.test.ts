@@ -8,6 +8,8 @@ import { parseYamlDocument } from "./helpers/yaml.ts";
 import {
   compareHealthReports,
   isPullRequestEvent,
+  isPushEvent,
+  selectConfiguredTargetBranch,
   validateAuditReport,
   validateArchitectureReport,
   validateCliSchema,
@@ -15,6 +17,8 @@ import {
   validateCommitIdentity,
   validateHealthReport,
   validatePullRequestEvent,
+  validatePushCommitRange,
+  validatePushEvent,
 } from "../scripts/fallow-evidence-core.ts";
 import { captureProcess } from "../scripts/fallow-process.ts";
 import { resolveGitCommitPrefix } from "../scripts/fallow-git.ts";
@@ -184,6 +188,7 @@ test("the v4 config preserves the v3 boundary map and explicit error severities"
 
 test("the hosted Fallow evidence step follows coverage and retains validated raw reports for seven days", () => {
   const workflow = parseYamlDocument(readFileSync(new URL("../.github/workflows/validate-reusable.yml", import.meta.url), "utf8")) as Record<string, any>;
+  const deployment = parseYamlDocument(readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8")) as Record<string, any>;
   const steps = workflow.jobs.validate.steps as Array<Record<string, any>>;
   const coverageIndex = steps.findIndex(step => step.run === "npm run test:coverage");
   const healthIndex = steps.findIndex(step => step.name === "Report TypeScript health with coverage");
@@ -194,7 +199,10 @@ test("the hosted Fallow evidence step follows coverage and retains validated raw
   assert.equal(steps[healthIndex]?.run, "npm run fallow:health -- --coverage coverage/coverage-final.json");
   assert.ok(evidenceIndex > healthIndex);
   assert.equal(steps[evidenceIndex]?.run, "npm run fallow:evidence");
+  assert.equal(steps[evidenceIndex]?.if, "${{ always() && steps.coverage.outcome == 'success' }}", "shared evidence runs for the main push after coverage succeeds");
   assert.equal(steps[evidenceIndex]?.env?.TARGET_BRANCH, "${{ github.base_ref || 'main' }}");
+  assert.deepEqual(deployment.on.push.branches, ["main"]);
+  assert.equal(deployment.jobs.validate.uses, "./.github/workflows/validate-reusable.yml");
   assert.ok(upload, "raw Fallow evidence must be uploaded even when validation fails");
   assert.match(String(upload.uses), /^actions\/upload-artifact@[a-f0-9]{40}$/);
   assert.equal(upload.if, "always()");
@@ -496,6 +504,74 @@ test("pull request events require full base and head identities tied to the exac
   assert.equal(isPullRequestEvent(JSON.stringify({ ref: "refs/heads/main" }), "push"), false);
   assert.equal(isPullRequestEvent(event, "workflow_call"), true);
   assert.equal(isPullRequestEvent(JSON.stringify({}), "pull_request"), true);
+});
+
+test("main push events use exact before and after commits and reject incomplete event identities", () => {
+  const before = "b".repeat(40);
+  const after = "a".repeat(40);
+  const event = JSON.stringify({ ref: "refs/heads/main", before, after, deleted: false });
+  assert.equal(isPushEvent(event, "push"), true);
+  assert.equal(isPushEvent(event, "workflow_call"), true);
+  assert.equal(isPushEvent(JSON.stringify({ before }), "workflow_call"), true, "partial push payloads must fail validation, not use explicit-target fallback");
+  assert.equal(isPushEvent(JSON.stringify({ ref: "refs/heads/main" }), "workflow_dispatch"), false);
+  assert.deepEqual(validatePushEvent(event, "main", after, after), { targetBranch: "main", before, after });
+  assert.throws(() => validatePushEvent(event, "release", after, after), /target branch/i);
+  assert.throws(() => validatePushEvent(event, "main", "c".repeat(40), after), /GITHUB_SHA/i);
+  assert.throws(() => validatePushEvent(event, "main", after, "c".repeat(40)), /after.*checkout|HEAD/i);
+  assert.throws(() => validatePushEvent(JSON.stringify({ ref: "refs/tags/main", before, after }), "main", after, after), /branch ref/i);
+  assert.throws(() => validatePushEvent(JSON.stringify({ ref: "refs/heads/main", before: "0".repeat(40), after }), "main", after, after), /before.*zero|all-zero/i);
+  assert.throws(() => validatePushEvent(JSON.stringify({ ref: "refs/heads/main", after }), "main", after, after), /before/i);
+  assert.throws(() => validatePushEvent(JSON.stringify({ ref: "refs/heads/main", before, after: "0".repeat(40) }), "main", after, after), /after.*zero|deleted/i);
+  assert.throws(() => validatePushEvent(JSON.stringify({ ref: "refs/heads/main", before, after, deleted: true }), "main", after, after), /deleted/i);
+  assert.throws(() => validatePushEvent("{", "main", after, after), /malformed JSON/i);
+  assert.equal(selectConfiguredTargetBranch(undefined, "", "main"), "main", "an empty GITHUB_BASE_REF must not shadow TARGET_BRANCH");
+  assert.equal(selectConfiguredTargetBranch("main", "release", "other"), "main");
+  assert.equal(selectConfiguredTargetBranch(undefined, "  ", undefined), undefined);
+});
+
+test("push comparison accepts an exact ancestor base and rejects missing or non-ancestor history", () => {
+  const before = "b".repeat(40);
+  const after = "a".repeat(40);
+  assert.deepEqual(validatePushCommitRange({ before, after, mergeBases: [before], expectedAfter: after }), { before, after });
+  assert.throws(() => validatePushCommitRange({ before: "0".repeat(40), after, mergeBases: [], expectedAfter: after }), /before.*zero|all-zero/i);
+  assert.throws(() => validatePushCommitRange({ before, after, mergeBases: [], expectedAfter: after }), /unique merge base/i);
+  assert.throws(() => validatePushCommitRange({ before, after, mergeBases: ["c".repeat(40)], expectedAfter: after }), /expected.*before|ancestor/i);
+  assert.throws(() => validatePushCommitRange({ before, after, mergeBases: [before], expectedAfter: "c".repeat(40) }), /after.*checked out|expected head/i);
+});
+
+test("push comparison derives its exact ancestor from real Git history", () => {
+  const repository = mkdtempSync(join(tmpdir(), "fallow-push-history-test-"));
+  try {
+    assert.equal(captureProcess("git", ["init", "--quiet"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["config", "user.name", "Fallow Test"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["config", "user.email", "fallow-test@example.invalid"], { cwd: repository }).exitCode, 0);
+    writeFileSync(join(repository, "README.md"), "before\n");
+    assert.equal(captureProcess("git", ["add", "README.md"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["commit", "--quiet", "-m", "before"], { cwd: repository }).exitCode, 0);
+    const before = captureProcess("git", ["rev-parse", "HEAD"], { cwd: repository }).stdout.trim();
+    writeFileSync(join(repository, "README.md"), "after\n");
+    assert.equal(captureProcess("git", ["commit", "--quiet", "-am", "after"], { cwd: repository }).exitCode, 0);
+    const after = captureProcess("git", ["rev-parse", "HEAD"], { cwd: repository }).stdout.trim();
+    const mergeBases = captureProcess("git", ["merge-base", "--all", after, before], { cwd: repository }).stdout.trim().split(/\r?\n/);
+    assert.deepEqual(validatePushCommitRange({ before, after, mergeBases, expectedAfter: after }), { before, after });
+
+    assert.equal(captureProcess("git", ["branch", "-M", "main"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["checkout", "--quiet", "-b", "feature", before], { cwd: repository }).exitCode, 0);
+    writeFileSync(join(repository, "FEATURE.md"), "merged feature\n");
+    assert.equal(captureProcess("git", ["add", "FEATURE.md"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["commit", "--quiet", "-m", "feature"], { cwd: repository }).exitCode, 0);
+    const sideAfter = captureProcess("git", ["rev-parse", "HEAD"], { cwd: repository }).stdout.trim();
+    assert.equal(captureProcess("git", ["checkout", "--quiet", "main"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["merge", "--quiet", "--no-edit", "--no-ff", "feature"], { cwd: repository }).exitCode, 0);
+    const mergedAfter = captureProcess("git", ["rev-parse", "HEAD"], { cwd: repository }).stdout.trim();
+    const mergedBases = captureProcess("git", ["merge-base", "--all", mergedAfter, after], { cwd: repository }).stdout.trim().split(/\r?\n/);
+    assert.deepEqual(validatePushCommitRange({ before: after, after: mergedAfter, mergeBases: mergedBases, expectedAfter: mergedAfter }), { before: after, after: mergedAfter });
+
+    const divergentMergeBases = captureProcess("git", ["merge-base", "--all", sideAfter, after], { cwd: repository }).stdout.trim().split(/\r?\n/);
+    assert.throws(() => validatePushCommitRange({ before: after, after: sideAfter, mergeBases: divergentMergeBases, expectedAfter: sideAfter }), /not an ancestor/i);
+  } finally {
+    rmSync(repository, { recursive: true, force: true });
+  }
 });
 
 test("captured subprocess results retain stdout, stderr, and the real exit code", () => {

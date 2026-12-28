@@ -74,6 +74,12 @@ export interface PullRequestEventEvidence {
   readonly base: string;
 }
 
+export interface PushEventEvidence {
+  readonly targetBranch: string;
+  readonly before: string;
+  readonly after: string;
+}
+
 function record(value: unknown, label: string): JsonRecord {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${label} must be a JSON object`);
@@ -132,6 +138,16 @@ export function isPullRequestEvent(raw: string, eventName?: string): boolean {
   return event.pull_request !== undefined || eventName === "pull_request" || eventName === "pull_request_target";
 }
 
+export function isPushEvent(raw: string, eventName?: string): boolean {
+  const event = parseJson(raw, "GitHub event");
+  if (event.pull_request !== undefined) return false;
+  return eventName === "push" || event.before !== undefined || event.after !== undefined;
+}
+
+export function selectConfiguredTargetBranch(...candidates: readonly (string | undefined)[]): string | undefined {
+  return candidates.map((candidate) => candidate?.trim()).find((candidate) => candidate !== undefined && candidate.length > 0);
+}
+
 function validateWorkflowHead(workflowSha: string | undefined, analyzedHead: string): void {
   if (!workflowSha || fullCommitSha(workflowSha, "GITHUB_SHA") !== analyzedHead.toLowerCase()) {
     throw new Error("Checked out HEAD does not match the workflow's exact GITHUB_SHA");
@@ -154,6 +170,62 @@ export function validatePullRequestEvent(
   validateEventTarget(targetBranch, configuredTargetBranch);
   validateWorkflowHead(workflowSha, analyzedHead);
   return { targetBranch, head, base };
+}
+
+export function validatePushEvent(
+  raw: string,
+  configuredTargetBranch: string | undefined,
+  workflowSha: string | undefined,
+  analyzedHead: string,
+): PushEventEvidence {
+  const event = parseJson(raw, "GitHub event");
+  if (event.deleted !== undefined && typeof event.deleted !== "boolean") {
+    throw new Error("GitHub push deleted marker must be a boolean");
+  }
+  if (event.deleted === true) throw new Error("Deleted GitHub push refs cannot be audited for deployment");
+  const ref = requiredString(event.ref, "GitHub push ref");
+  const branchPrefix = "refs/heads/";
+  if (!ref.startsWith(branchPrefix) || ref.length === branchPrefix.length) {
+    throw new Error("GitHub push ref must name a branch ref");
+  }
+  const targetBranch = ref.slice(branchPrefix.length);
+  validateEventTarget(targetBranch, configuredTargetBranch);
+  const before = nonZeroCommitSha(event.before, "GitHub push before SHA");
+  const after = nonZeroCommitSha(event.after, "GitHub push after SHA");
+  validateWorkflowHead(workflowSha, analyzedHead);
+  if (after !== analyzedHead.toLowerCase()) {
+    throw new Error(`GitHub push after SHA ${after} does not match checked out HEAD ${analyzedHead.toLowerCase()}`);
+  }
+  return { targetBranch, before, after };
+}
+
+function nonZeroCommitSha(value: unknown, label: string): string {
+  const sha = fullCommitSha(value, label);
+  if (/^0{40}$/.test(sha)) throw new Error(`${label} must not be the all-zero SHA`);
+  return sha;
+}
+
+export function validatePushCommitRange(input: {
+  readonly before: string;
+  readonly after: string;
+  readonly mergeBases: readonly string[];
+  readonly expectedAfter: string;
+}): { readonly before: string; readonly after: string } {
+  const before = nonZeroCommitSha(input.before, "GitHub push before SHA");
+  const after = nonZeroCommitSha(input.after, "GitHub push after SHA");
+  const expectedAfter = fullCommitSha(input.expectedAfter, "checked out push after SHA");
+  if (after !== expectedAfter) throw new Error("GitHub push after SHA does not match the checked out commit");
+  const identity = validateCommitIdentity({
+    head: after,
+    base: before,
+    mergeBases: input.mergeBases,
+    expectedHead: expectedAfter,
+    expectedBase: before,
+  });
+  if (identity.mergeBase !== before) {
+    throw new Error(`GitHub push before SHA ${before} is not an ancestor of after SHA ${after}`);
+  }
+  return { before, after };
 }
 
 function summaryRecord(report: JsonRecord, label: string): JsonRecord {
