@@ -1,17 +1,16 @@
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { readFileSync, writeFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
-import { rename } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { captureProcess as run, type ProcessCapture } from "./fallow-process.ts";
+import { runInTemporaryWorktree } from "./fallow-no-coverage.ts";
 import {
   compareHealthReports,
   validateArchitectureReport,
   validateAuditReport,
-  validateCliSchema,
   validateCommitIdentity,
   validateHealthReport,
+  validateCliSchemaResult,
   isPullRequestEvent,
   validatePullRequestEvent,
   type PullRequestEventEvidence,
@@ -180,14 +179,15 @@ function runLegacyAudit(base: string, coveragePath: string): ProcessCapture {
   return run("npm", ["run", "--silent", "fallow:audit", "--", "--base", base, "--coverage", coveragePath, "--format", "json", "--quiet"]);
 }
 
-async function runNoCoverageAudit(base: string, coveragePath: string): Promise<ProcessCapture> {
-  const hiddenCoveragePath = `${coveragePath}.fallow-disabled-${randomUUID()}`;
-  await rename(coveragePath, hiddenCoveragePath);
-  try {
-    return runAudit(base);
-  } finally {
-    await rename(hiddenCoveragePath, coveragePath);
-  }
+function runNoCoverageAudit(base: string, head: string): ProcessCapture {
+  const environment = { ...process.env };
+  delete environment.FALLOW_COVERAGE;
+  const cli = cliPath("fallow");
+  return runInTemporaryWorktree(process.cwd(), head, worktreeRoot => run(process.execPath, [
+    cli,
+    "--config", ".github/fallow/v4-config.json",
+    "audit", "--gate", "new-only", "--base", base, "--format", "json", "--quiet",
+  ], { cwd: worktreeRoot, env: environment }));
 }
 
 async function verifyCoverage(path: string): Promise<void> {
@@ -205,8 +205,7 @@ async function versionSchema(
 ): Promise<ProcessCapture & { schema: { version: string; schemaVersion: number } }> {
   const result = run(process.execPath, [path, "schema", "--cli-reference"]);
   await captureReport(directory, `${label}-cli-schema.json`, result);
-  const schema = validateCliSchema(result.stdout, expectedVersion, expectedSchemaVersion);
-  if (result.exitCode !== 0) throw new Error(`Fallow ${expectedVersion} CLI schema command exited ${result.exitCode}`);
+  const schema = validateCliSchemaResult(result.stdout, result.exitCode, expectedVersion, expectedSchemaVersion);
   return { ...result, schema };
 }
 
@@ -257,7 +256,7 @@ async function captureRuns(directory: string, identity: PullRequestIdentity, cov
   const policy = run(process.execPath, [v4Path, "architecture", "--config", ".github/fallow/policy-v4-config.json", "--only-rules", "policy-violation", "--format", "json", "--quiet"]);
   const v3Audit = runLegacyAudit(identity.mergeBase, coveragePath);
   const coverageAudit = runAudit(identity.mergeBase, coveragePath);
-  const noCoverageAudit = await runNoCoverageAudit(identity.mergeBase, coveragePath);
+  const noCoverageAudit = runNoCoverageAudit(identity.mergeBase, identity.analyzedHead);
   await Promise.all([
     captureReport(directory, "fallow-v3-health.json", v3Health),
     captureReport(directory, "fallow-v4-health.json", v4Health),

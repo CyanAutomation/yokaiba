@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { parseYamlDocument } from "./helpers/yaml.ts";
 import {
@@ -8,11 +10,13 @@ import {
   validateAuditReport,
   validateArchitectureReport,
   validateCliSchema,
+  validateCliSchemaResult,
   validateCommitIdentity,
   validateHealthReport,
   validatePullRequestEvent,
 } from "../scripts/fallow-evidence-core.ts";
 import { captureProcess } from "../scripts/fallow-process.ts";
+import { runInTemporaryWorktree } from "../scripts/fallow-no-coverage.ts";
 
 const root = new URL("../", import.meta.url);
 const readJson = (path: string): Record<string, any> => JSON.parse(readFileSync(new URL(path, root), "utf8")) as Record<string, any>;
@@ -127,6 +131,8 @@ test("Fallow schema validation requires the exact version, schema, and commands"
   assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, schema_version: 1 }), "4.0.1", 2), /schema/);
   assert.throws(() => validateCliSchema("{", "4.0.1", 2), /JSON/);
   assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, commands: [{ name: "health" }] }), "4.0.1", 2), /audit/);
+  assert.throws(() => validateCliSchemaResult("not-json", 2, "4.0.1", 2), /CLI schema command exited 2/);
+  assert.deepEqual(validateCliSchemaResult(JSON.stringify(schema), 0, "4.0.1", 2), { version: "4.0.1", schemaVersion: 2 });
 });
 
 test("health report validation rejects missing, malformed, and mismatched version or exit evidence", () => {
@@ -317,4 +323,33 @@ test("captured subprocess results retain stdout, stderr, and the real exit code"
   const rejected = captureProcess(process.execPath, ["-e", "process.stdout.write('{\"verdict\":\"fail\"}');process.exitCode=1"]);
   assert.deepEqual(rejected, { stdout: "{\"verdict\":\"fail\"}", stderr: "", exitCode: 1 });
   assert.throws(() => captureProcess("/missing/fallow-cli", []), /ENOENT/);
+});
+
+test("no-coverage worktree audit leaves the original coverage file intact", () => {
+  const repository = mkdtempSync(join(tmpdir(), "fallow-worktree-test-"));
+  try {
+    assert.equal(captureProcess("git", ["init", "--quiet"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["config", "user.name", "Fallow Test"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["config", "user.email", "fallow-test@example.invalid"], { cwd: repository }).exitCode, 0);
+    writeFileSync(join(repository, "README.md"), "fixture\n");
+    assert.equal(captureProcess("git", ["add", "README.md"], { cwd: repository }).exitCode, 0);
+    assert.equal(captureProcess("git", ["commit", "--quiet", "-m", "fixture"], { cwd: repository }).exitCode, 0);
+    const head = captureProcess("git", ["rev-parse", "HEAD"], { cwd: repository }).stdout.trim();
+    mkdirSync(join(repository, "coverage"));
+    const coverage = join(repository, "coverage", "coverage-final.json");
+    writeFileSync(coverage, "{}\n");
+
+    const audit = runInTemporaryWorktree(repository, head, worktree => ({
+      stdout: String(existsSync(join(worktree, "coverage", "coverage-final.json"))),
+      stderr: "",
+      exitCode: 0,
+    }));
+
+    assert.deepEqual(audit, { stdout: "false", stderr: "", exitCode: 0 });
+    assert.equal(existsSync(coverage), true);
+    const worktrees = captureProcess("git", ["worktree", "list", "--porcelain"], { cwd: repository }).stdout;
+    assert.equal(worktrees.split("\n").filter(line => line.startsWith("worktree ")).length, 1);
+  } finally {
+    rmSync(repository, { recursive: true, force: true });
+  }
 });

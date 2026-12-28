@@ -171,6 +171,16 @@ export function validateCliSchema(raw: string, expectedVersion: string, expected
   return { version, schemaVersion };
 }
 
+export function validateCliSchemaResult(
+  raw: string,
+  processExitCode: number,
+  expectedVersion: string,
+  expectedSchemaVersion: number,
+): { readonly version: string; readonly schemaVersion: number } {
+  if (processExitCode !== 0) throw new Error(`Fallow ${expectedVersion} CLI schema command exited ${processExitCode}`);
+  return validateCliSchema(raw, expectedVersion, expectedSchemaVersion);
+}
+
 function validateReportVersion(report: JsonRecord, label: string, expectedVersion: string): void {
   const version = requiredString(report.version, `${label} version`);
   if (version !== expectedVersion) throw new Error(`${label} version ${version} does not match ${expectedVersion}`);
