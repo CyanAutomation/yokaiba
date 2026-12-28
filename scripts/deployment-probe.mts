@@ -234,8 +234,13 @@ async function fetchProbeResponse(
   }
 }
 
-function assertRetryableResponse(context: ProbeContext, last: LastDeploymentProbe): void {
+function assertRetryableResponse(
+  context: ProbeContext,
+  last: LastDeploymentProbe,
+  controller: AbortController,
+): void {
   if (RETRYABLE_ROLLOUT_STATUSES.has(last.responseStatus as number)) return;
+  controller.abort();
   throw new Error(
     `${context.path} returned non-retryable status ${last.responseStatus} ` +
       `(origin: ${context.origin}; ${identityDetails(context.expectedBuildVersion, context.expectedBuildSha, last)})`,
@@ -270,7 +275,7 @@ async function runIdentityAttempt(
   const responseLast = lastProbe(response);
   ensureWithinDeadline(context, controller, responseLast);
   if (!response.ok) {
-    assertRetryableResponse(context, responseLast);
+    assertRetryableResponse(context, responseLast, controller);
     return { last: responseLast };
   }
 

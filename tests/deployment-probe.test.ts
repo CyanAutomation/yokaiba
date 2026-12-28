@@ -358,6 +358,7 @@ test("version identity probe fails closed on malformed bodies and non-retryable 
   let requests = 0;
   let sleeps = 0;
   let malformedRequestSignal: AbortSignal | undefined;
+  let nonRetryableRequestSignal: AbortSignal | undefined;
 
   await assert.rejects(
     waitForExpectedVersion({
@@ -380,8 +381,9 @@ test("version identity probe fails closed on malformed bodies and non-retryable 
     waitForExpectedVersion({
       baseUrl: "https://deployment.example",
       ...expected,
-      fetchImpl: () => {
+      fetchImpl: (_url, init) => {
         requests += 1;
+        nonRetryableRequestSignal = init.signal ?? undefined;
         return Promise.resolve(new Response("forbidden", { status: 401, headers: { "x-request-id": "denied", "cf-ray": "denied-ray" } }));
       },
       sleep: async () => { sleeps += 1; },
@@ -390,6 +392,7 @@ test("version identity probe fails closed on malformed bodies and non-retryable 
   );
   assert.equal(requests, 2);
   assert.equal(sleeps, 0);
+  assert.equal(nonRetryableRequestSignal?.aborted, true);
 
   await assert.rejects(
     waitForExpectedVersion({
