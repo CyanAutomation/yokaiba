@@ -1,3 +1,6 @@
+// Update only after verifying the installed CLI and raw report contracts.
+export const APPROVED_V4_VERSION = "4.1.0";
+
 type JsonRecord = Record<string, unknown>;
 
 const AUDIT_COUNT_FIELDS = [
@@ -379,7 +382,7 @@ function validateHealthSummary(report: JsonRecord, expectedVersion: string): Omi
   if (critical + high + moderate !== findings) {
     throw new Error("Fallow health severity counts do not match the raw findings array");
   }
-  if (expectedVersion === "4.0.1" && summary.total_findings === undefined) {
+  if (expectedVersion === APPROVED_V4_VERSION && summary.total_findings === undefined) {
     throw new Error("Fallow health total_findings is missing for schema version 1");
   }
   if (summary.total_findings !== undefined && nonNegativeInteger(summary.total_findings, "Fallow health total_findings") !== findings) {
@@ -508,7 +511,7 @@ function validateAuditSummary(report: JsonRecord, expectedVersion: string): { re
   const changedFiles = nonNegativeInteger(report.changed_files_count, "Fallow audit changed_files_count");
   boolean(summary.dead_code_has_errors, "Fallow audit summary dead_code_has_errors");
   validateAuditSummaryCounts(summary, expectedVersion);
-  if (expectedVersion === "4.0.1") validateV4AuditMetadata(report, summary);
+  if (expectedVersion === APPROVED_V4_VERSION) validateV4AuditMetadata(report, summary);
   if (report.command !== "audit") throw new Error("Fallow audit command is missing or invalid");
   nonNegativeInteger(report.elapsed_ms, "Fallow audit elapsed_ms");
   return { changedFiles, summary };
@@ -562,7 +565,7 @@ function validateAuditHealthSection(sectionValue: unknown, expectedVersion: stri
 }
 
 function validateAuditStructure(report: JsonRecord, expectedVersion: string): number {
-  if (expectedVersion !== "3.59.1" && expectedVersion !== "4.0.1") throw new Error(`Unsupported Fallow audit version ${expectedVersion}`);
+  if (expectedVersion !== "3.59.1" && expectedVersion !== APPROVED_V4_VERSION) throw new Error(`Unsupported Fallow audit version ${expectedVersion}`);
   const { changedFiles, summary } = validateAuditSummary(report, expectedVersion);
   validateAuditSkippedAnalyses(report, summary);
   const names = expectedVersion === "3.59.1"
@@ -657,7 +660,7 @@ function validateV4DeadCode(section: JsonRecord, summary: JsonRecord): void {
 }
 
 function validateV4Health(section: JsonRecord, summary: JsonRecord): void {
-  const health = validateAuditHealthSection(section, "4.0.1", "Fallow audit health");
+  const health = validateAuditHealthSection(section, APPROVED_V4_VERSION, "Fallow audit health");
   if (nonNegativeInteger(health.total_findings, "Fallow audit health total_findings") !== summary.complexity_findings) {
     throw new Error("Fallow 4 complexity findings do not match the root summary");
   }
