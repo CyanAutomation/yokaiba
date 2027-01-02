@@ -6,6 +6,7 @@ import { resolveGitCommitPrefix } from "./fallow-git.ts";
 import { captureProcess as run, type ProcessCapture } from "./fallow-process.ts";
 import { runInTemporaryWorktree } from "./fallow-no-coverage.ts";
 import {
+  APPROVED_V4_VERSION,
   compareHealthReports,
   validateArchitectureReport,
   validateAuditReport,
@@ -273,10 +274,10 @@ async function captureRuns(directory: string, identity: AuditIdentity, coverageP
   const v3Path = cliPath("fallow-v3");
   const v4Path = cliPath("fallow");
   const v3Version = captureCliVersion(v3Path, "3.59.1", "fallow-v3", directory);
-  const v4Version = captureCliVersion(v4Path, "4.0.1", "fallow-v4", directory);
+  const v4Version = captureCliVersion(v4Path, APPROVED_V4_VERSION, "fallow-v4", directory);
   const [v3Schema, v4Schema] = await Promise.all([
     versionSchema(v3Path, "3.59.1", 1, directory, "fallow-v3"),
-    versionSchema(v4Path, "4.0.1", 2, directory, "fallow-v4"),
+    versionSchema(v4Path, APPROVED_V4_VERSION, 2, directory, "fallow-v4"),
   ]);
   const v4ParseErrorGate = v4Schema.schema.supportsFailOnParseError;
   const v3Health = run(process.execPath, [v3Path, ...healthArgs(coveragePath)]);
@@ -300,18 +301,18 @@ async function captureRuns(directory: string, identity: AuditIdentity, coverageP
 
 function validateRuns(identity: AuditIdentity, runs: CapturedRuns): Record<string, unknown> {
   const v3Health = validateHealthReport(runs.v3Health.stdout, "3.59.1", 14, runs.v3Health.exitCode);
-  const v4Health = validateHealthReport(runs.v4Health.stdout, "4.0.1", 1, runs.v4Health.exitCode);
+  const v4Health = validateHealthReport(runs.v4Health.stdout, APPROVED_V4_VERSION, 1, runs.v4Health.exitCode);
   const healthParity = compareHealthReports(v3Health, v4Health);
   const resolveCommitPrefix = (prefix: string): readonly string[] => resolveGitCommitPrefix(prefix);
   const v3Audit = validateAuditReport(runs.v3Audit.stdout, "3.59.1", 15, runs.v3Audit.exitCode, identity.mergeBase, identity.analyzedHead, {
     resolveCommitPrefix,
   });
   const parseErrorGateSupported = runs.v4Schema.schema.supportsFailOnParseError;
-  const policy = validateArchitectureReport(runs.policy.stdout, "4.0.1", 1, runs.policy.exitCode, parseErrorGateSupported);
-  const coverageAudit = validateAuditReport(runs.coverageAudit.stdout, "4.0.1", 1, runs.coverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, {
+  const policy = validateArchitectureReport(runs.policy.stdout, APPROVED_V4_VERSION, 1, runs.policy.exitCode, parseErrorGateSupported);
+  const coverageAudit = validateAuditReport(runs.coverageAudit.stdout, APPROVED_V4_VERSION, 1, runs.coverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, {
     expectedCoverage: "measured", resolveCommitPrefix, requireParseErrorGate: parseErrorGateSupported,
   });
-  const noCoverageAudit = validateAuditReport(runs.noCoverageAudit.stdout, "4.0.1", 1, runs.noCoverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, {
+  const noCoverageAudit = validateAuditReport(runs.noCoverageAudit.stdout, APPROVED_V4_VERSION, 1, runs.noCoverageAudit.exitCode, identity.mergeBase, identity.analyzedHead, {
     expectedCoverage: "none", resolveCommitPrefix, requireParseErrorGate: parseErrorGateSupported,
   });
   return {

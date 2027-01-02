@@ -1,6 +1,6 @@
 # Fallow CLI reference for this repository
 
-The root `fallow` package is locked to 4.0.1 (CLI schema 2); the existing gate uses the `fallow-v3` alias locked to 3.59.1 (CLI schema 1). The installed binary's `--help` and `schema` output take precedence when a flag or report field changes.
+The root `fallow` package is locked to 4.1.0 (CLI schema 2); the existing gate uses the `fallow-v3` alias locked to 3.59.1 (CLI schema 1). The installed binary's `--help` and `schema` output take precedence when a flag or report field changes.
 
 ## Common commands
 

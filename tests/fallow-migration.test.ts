@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { parseYamlDocument } from "./helpers/yaml.ts";
 import {
+  APPROVED_V4_VERSION,
   compareHealthReports,
   isPullRequestEvent,
   isPushEvent,
@@ -45,8 +46,8 @@ function validateTestAudit(
   });
 }
 
-function auditFixture(version: "3.59.1" | "4.0.1", head: string, base: string): Record<string, any> {
-  const v4 = version === "4.0.1";
+function auditFixture(version: "3.59.1" | typeof APPROVED_V4_VERSION, head: string, base: string): Record<string, any> {
+  const v4 = version === APPROVED_V4_VERSION;
   const report: Record<string, any> = {
     kind: "audit",
     schema_version: v4 ? 1 : 15,
@@ -102,9 +103,9 @@ function auditFixture(version: "3.59.1" | "4.0.1", head: string, base: string): 
 test("Fallow 4 is exactly pinned with every platform package integrity and v3 remains separately pinned", () => {
   const packageJson = readJson("package.json");
   const lock = readJson("package-lock.json");
-  assert.equal(packageJson.devDependencies.fallow, "4.0.1");
+  assert.equal(packageJson.devDependencies.fallow, APPROVED_V4_VERSION);
   assert.equal(packageJson.devDependencies["fallow-v3"], "npm:fallow@3.59.1");
-  assert.equal(lock.packages["node_modules/fallow"].version, "4.0.1");
+  assert.equal(lock.packages["node_modules/fallow"].version, APPROVED_V4_VERSION);
   assert.match(lock.packages["node_modules/fallow"].integrity, /^sha512-/);
   assert.equal(lock.packages["node_modules/fallow-v3"].version, "3.59.1");
   assert.match(lock.packages["node_modules/fallow-v3"].integrity, /^sha512-/);
@@ -121,7 +122,7 @@ test("Fallow 4 is exactly pinned with every platform package integrity and v3 re
   ]) {
     const v4 = lock.packages[`node_modules/@fallow-cli/${platform}`];
     const v3 = lock.packages[`node_modules/fallow-v3/node_modules/@fallow-cli/${platform}`];
-    assert.equal(v4.version, "4.0.1", `${platform} Fallow 4 package version`);
+    assert.equal(v4.version, APPROVED_V4_VERSION, `${platform} Fallow 4 package version`);
     assert.match(v4.integrity, /^sha512-/, `${platform} Fallow 4 integrity`);
     assert.equal(v3.version, "3.59.1", `${platform} Fallow 3 package version`);
     assert.match(v3.integrity, /^sha512-/, `${platform} Fallow 3 integrity`);
@@ -213,20 +214,20 @@ test("the hosted Fallow evidence step follows coverage and retains validated raw
 test("Fallow schema validation requires the exact version, schema, and commands", () => {
   const schema = {
     schema_version: 2,
-    version: "4.0.1",
+    version: APPROVED_V4_VERSION,
     commands: [{ name: "health", options: [] }, { name: "audit", options: [] }, { name: "architecture", options: [] }],
     global_options: [{ id: "fail_on_parse_error", long: "--fail-on-parse-error", command_support: { default: { status: "supported" }, commands: [] } }],
   };
-  assert.deepEqual(validateCliSchema(JSON.stringify(schema), "4.0.1", 2), {
-    version: "4.0.1", schemaVersion: 2, supportsFailOnParseError: true,
+  assert.deepEqual(validateCliSchema(JSON.stringify(schema), APPROVED_V4_VERSION, 2), {
+    version: APPROVED_V4_VERSION, schemaVersion: 2, supportsFailOnParseError: true,
   });
-  assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, version: "4.0.0" }), "4.0.1", 2), /version/);
-  assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, schema_version: 1 }), "4.0.1", 2), /schema/);
-  assert.throws(() => validateCliSchema("{", "4.0.1", 2), /JSON/);
-  assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, commands: [{ name: "health" }] }), "4.0.1", 2), /audit/);
-  assert.throws(() => validateCliSchemaResult("not-json", 2, "4.0.1", 2), /CLI schema command exited 2/);
-  assert.deepEqual(validateCliSchemaResult(JSON.stringify(schema), 0, "4.0.1", 2), {
-    version: "4.0.1", schemaVersion: 2, supportsFailOnParseError: true,
+  assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, version: "4.0.1" }), APPROVED_V4_VERSION, 2), /version/);
+  assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, schema_version: 1 }), APPROVED_V4_VERSION, 2), /schema/);
+  assert.throws(() => validateCliSchema("{", APPROVED_V4_VERSION, 2), /JSON/);
+  assert.throws(() => validateCliSchema(JSON.stringify({ ...schema, commands: [{ name: "health" }] }), APPROVED_V4_VERSION, 2), /audit/);
+  assert.throws(() => validateCliSchemaResult("not-json", 2, APPROVED_V4_VERSION, 2), /CLI schema command exited 2/);
+  assert.deepEqual(validateCliSchemaResult(JSON.stringify(schema), 0, APPROVED_V4_VERSION, 2), {
+    version: APPROVED_V4_VERSION, schemaVersion: 2, supportsFailOnParseError: true,
   });
 });
 
@@ -242,7 +243,7 @@ test("actual captured v3 and v4 CLI schemas drive parse-gate support and accept 
     const head = captureProcess("git", ["rev-parse", "HEAD"], { cwd: repository }).stdout.trim();
     const tools = [
       { version: "3.59.1", cli: testRequire.resolve("fallow-v3/bin/fallow"), schemaVersion: 1, reportSchemaVersion: 15 },
-      { version: "4.0.1", cli: testRequire.resolve("fallow/bin/fallow"), schemaVersion: 2, reportSchemaVersion: 1 },
+      { version: APPROVED_V4_VERSION, cli: testRequire.resolve("fallow/bin/fallow"), schemaVersion: 2, reportSchemaVersion: 1 },
     ] as const;
 
     for (const tool of tools) {
@@ -250,7 +251,7 @@ test("actual captured v3 and v4 CLI schemas drive parse-gate support and accept 
       const schema = validateCliSchemaResult(schemaRun.stdout, schemaRun.exitCode, tool.version, tool.schemaVersion);
       assert.equal(schema.supportsFailOnParseError, true, `${tool.version} actual CLI schema supports the parse-error gate`);
 
-      const parseGateArgs = tool.version === "4.0.1" ? ["--fail-on-parse-error"] : [];
+      const parseGateArgs = tool.version === APPROVED_V4_VERSION ? ["--fail-on-parse-error"] : [];
       const auditRun = captureProcess(process.execPath, [
         tool.cli, "audit", "--base", head, "--format", "json", "--quiet", ...parseGateArgs,
       ], { cwd: repository });
@@ -259,7 +260,7 @@ test("actual captured v3 and v4 CLI schemas drive parse-gate support and accept 
       assert.equal(audit.dead_code, undefined, "zero changed files legitimately omit analysis sections");
       const evidence = validateAuditReport(auditRun.stdout, tool.version, tool.reportSchemaVersion, auditRun.exitCode, head, head, {
         resolveCommitPrefix: prefix => resolveGitCommitPrefix(prefix, repository),
-        requireParseErrorGate: tool.version === "4.0.1" && schema.supportsFailOnParseError,
+        requireParseErrorGate: tool.version === APPROVED_V4_VERSION && schema.supportsFailOnParseError,
       });
       assert.equal(evidence.verdict, "pass");
     }
@@ -272,7 +273,7 @@ test("health report validation rejects missing, malformed, and mismatched versio
   const health = {
     kind: "health",
     schema_version: 1,
-    version: "4.0.1",
+    version: APPROVED_V4_VERSION,
     exit_code: 0,
     findings: [{ severity: "warn", rule: "fixture-rule", location: { path: "fixture.ts" } }],
     sections: ["complexity"],
@@ -288,20 +289,20 @@ test("health report validation rejects missing, malformed, and mismatched versio
     },
     gate_outcomes: { "health-findings": { status: "pass", enforced: false } },
   };
-  assert.equal(validateHealthReport(JSON.stringify(health), "4.0.1", 1, 0).findings, 1);
-  assert.throws(() => validateHealthReport("", "4.0.1", 1, 0), /missing|JSON/i);
-  assert.throws(() => validateHealthReport("[]", "4.0.1", 1, 0), /object/);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, version: "3.59.1" }), "4.0.1", 1, 0), /version/);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, schema_version: 0 }), "4.0.1", 1, 0), /schema/);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, exit_code: 1 }), "4.0.1", 1, 0), /exit/);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, exit_code: undefined }), "4.0.1", 1, 0), /exit code is missing/);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, summary: undefined }), "4.0.1", 1, 0), /summary/);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, summary: { ...health.summary, severity_high_count: undefined } }), "4.0.1", 1, 0), /severity_high_count/);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, summary: { ...health.summary, severity_moderate_count: 0 } }), "4.0.1", 1, 0), /severity|count/i);
+  assert.equal(validateHealthReport(JSON.stringify(health), APPROVED_V4_VERSION, 1, 0).findings, 1);
+  assert.throws(() => validateHealthReport("", APPROVED_V4_VERSION, 1, 0), /missing|JSON/i);
+  assert.throws(() => validateHealthReport("[]", APPROVED_V4_VERSION, 1, 0), /object/);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, version: "3.59.1" }), APPROVED_V4_VERSION, 1, 0), /version/);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, schema_version: 0 }), APPROVED_V4_VERSION, 1, 0), /schema/);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, exit_code: 1 }), APPROVED_V4_VERSION, 1, 0), /exit/);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, exit_code: undefined }), APPROVED_V4_VERSION, 1, 0), /exit code is missing/);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, summary: undefined }), APPROVED_V4_VERSION, 1, 0), /summary/);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, summary: { ...health.summary, severity_high_count: undefined } }), APPROVED_V4_VERSION, 1, 0), /severity_high_count/);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, summary: { ...health.summary, severity_moderate_count: 0 } }), APPROVED_V4_VERSION, 1, 0), /severity|count/i);
   assert.throws(() => validateHealthReport(JSON.stringify({ ...health, workspace_diagnostics: [{
     path: ".", kind: "workspace-scan-warning", message: "analysis was incomplete", severity: "warning", degrades_analysis: true,
-  }] }), "4.0.1", 1, 0), /degrad|incomplete/i);
-  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, workspace_diagnostics: [{ kind: "workspace-scan-warning" }] }), "4.0.1", 1, 0), /diagnostic/i);
+  }] }), APPROVED_V4_VERSION, 1, 0), /degrad|incomplete/i);
+  assert.throws(() => validateHealthReport(JSON.stringify({ ...health, workspace_diagnostics: [{ kind: "workspace-scan-warning" }] }), APPROVED_V4_VERSION, 1, 0), /diagnostic/i);
 });
 
 test("health parity records captured deltas and rejects weakened thresholds or severity counts", () => {
@@ -316,7 +317,7 @@ test("health parity records captured deltas and rejects weakened thresholds or s
     gate_outcomes: { "health-findings": { status: "fail", enforced: false } },
   }), "3.59.1", 14, 0);
   const v4 = validateHealthReport(JSON.stringify({
-    kind: "health", schema_version: 1, version: "4.0.1", exit_code: 0, findings: [
+    kind: "health", schema_version: 1, version: APPROVED_V4_VERSION, exit_code: 0, findings: [
       { severity: "warn", rule: "rule-one", location: { path: "one.ts" } },
       { severity: "warn", rule: "rule-two", location: { path: "two.ts" } },
       { severity: "warn", rule: "rule-three", location: { path: "three.ts" } },
@@ -325,7 +326,7 @@ test("health parity records captured deltas and rejects weakened thresholds or s
     summary: { total_findings: 3, max_cyclomatic_threshold: 20, max_cognitive_threshold: 15, max_crap_threshold: 30, max_unit_size_threshold: 60,
       severity_critical_count: 0, severity_high_count: 2, severity_moderate_count: 1 },
     gate_outcomes: { "health-findings": { status: "pass", enforced: false } },
-  }), "4.0.1", 1, 0);
+  }), APPROVED_V4_VERSION, 1, 0);
 
   assert.deepEqual(compareHealthReports(v3, v4), {
     parity: false,
@@ -341,7 +342,7 @@ test("health parity records captured deltas and rejects weakened thresholds or s
 test("audit evidence validates exact base, commit identity, process exit, verdict, and actual attribution counts", () => {
   const head = "a".repeat(40);
   const base = "b".repeat(40);
-  const report = auditFixture("4.0.1", head, base);
+  const report = auditFixture(APPROVED_V4_VERSION, head, base);
   report.verdict = "warn";
   report.gate_outcomes["audit-verdict"].status = "warn";
   report.attribution = {
@@ -352,7 +353,7 @@ test("audit evidence validates exact base, commit identity, process exit, verdic
       invalid_threshold_override_introduced: 0, invalid_threshold_override_inherited: 2,
       styling_introduced: 1, styling_inherited: 2, duplication_demoted: 0, diff_risk_introduced: 1,
   };
-  assert.deepEqual(validateTestAudit(JSON.stringify(report), "4.0.1", 1, 0, base, head), {
+  assert.deepEqual(validateTestAudit(JSON.stringify(report), APPROVED_V4_VERSION, 1, 0, base, head), {
     verdict: "warn", exitCode: 0, introduced: 15, inherited: 21, worsened: 6,
     byCategory: {
       dead_code_introduced: 2, dead_code_inherited: 3, complexity_introduced: 4, complexity_inherited: 5,
@@ -362,12 +363,12 @@ test("audit evidence validates exact base, commit identity, process exit, verdic
       styling_introduced: 1, styling_inherited: 2, duplication_demoted: 0, diff_risk_introduced: 1,
     },
   });
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, base_ref: "c".repeat(40) }), "4.0.1", 1, 0, base, head), /base/);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, head_sha: "d".repeat(7) }), "4.0.1", 1, 0, base, head), /head|commit/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, exit_code: 1 }), "4.0.1", 1, 0, base, head), /exit/);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, verdict: "fail" }), "4.0.1", 1, 0, base, head), /verdict|exit/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, attribution: { ...report.attribution, complexity_worsened: undefined } }), "4.0.1", 1, 0, base, head), /worsened|attribution/i);
-  assert.throws(() => validateTestAudit(JSON.stringify(report), "4.0.1", 1, 0, base, head, {
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, base_ref: "c".repeat(40) }), APPROVED_V4_VERSION, 1, 0, base, head), /base/);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, head_sha: "d".repeat(7) }), APPROVED_V4_VERSION, 1, 0, base, head), /head|commit/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, exit_code: 1 }), APPROVED_V4_VERSION, 1, 0, base, head), /exit/);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, verdict: "fail" }), APPROVED_V4_VERSION, 1, 0, base, head), /verdict|exit/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, attribution: { ...report.attribution, complexity_worsened: undefined } }), APPROVED_V4_VERSION, 1, 0, base, head), /worsened|attribution/i);
+  assert.throws(() => validateTestAudit(JSON.stringify(report), APPROVED_V4_VERSION, 1, 0, base, head, {
     resolveCommitPrefix: () => [head, `${head.slice(0, -1)}b`],
   }), /unique|ambiguous/i);
 });
@@ -401,33 +402,33 @@ test("legacy Fallow 3 audit evidence validates its versioned attribution fields 
 test("audit report validation rejects missing full sections and count fields but accepts a zero-change report", () => {
   const head = "a".repeat(40);
   const base = "b".repeat(40);
-  const report = auditFixture("4.0.1", head, base);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, summary: { ...report.summary, total_findings: undefined } }), "4.0.1", 1, 0, base, head), /total_findings/);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, type_aware: undefined }), "4.0.1", 1, 0, base, head), /type_aware/);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, health: undefined }), "4.0.1", 1, 0, base, head), /health|section/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: null }), "4.0.1", 1, 0, base, head), /diagnostic/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "source-parse-degraded", message: "parse failed", severity: "warn", degrades_analysis: true }] }), "4.0.1", 1, 0, base, head), /degrad|parse/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "workspace-scan", message: "analysis failed", severity: "error", degrades_analysis: false }] }), "4.0.1", 1, 0, base, head), /degrad|failed analysis/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "workspace-scan", message: "invalid metadata", severity: 1 }] }), "4.0.1", 1, 0, base, head), /severity must be a string/i);
-  assert.equal(validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "workspace-scan-warning", message: "informational", severity: "warning", degrades_analysis: false }] }), "4.0.1", 1, 0, base, head).verdict, "pass");
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ kind: "warning" }] }), "4.0.1", 1, 0, base, head), /diagnostic/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, health: { ...report.health, summary: { ...report.health.summary, severity_high_count: undefined } } }), "4.0.1", 1, 0, base, head), /severity_high_count/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, summary: { ...report.summary, complexity_findings: undefined } }), "4.0.1", 1, 0, base, head), /complexity_findings/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, type_aware: { enabled: true, version: " " } }), "4.0.1", 1, 0, base, head), /type-aware analysis/i);
+  const report = auditFixture(APPROVED_V4_VERSION, head, base);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, summary: { ...report.summary, total_findings: undefined } }), APPROVED_V4_VERSION, 1, 0, base, head), /total_findings/);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, type_aware: undefined }), APPROVED_V4_VERSION, 1, 0, base, head), /type_aware/);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, health: undefined }), APPROVED_V4_VERSION, 1, 0, base, head), /health|section/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: null }), APPROVED_V4_VERSION, 1, 0, base, head), /diagnostic/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "source-parse-degraded", message: "parse failed", severity: "warn", degrades_analysis: true }] }), APPROVED_V4_VERSION, 1, 0, base, head), /degrad|parse/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "workspace-scan", message: "analysis failed", severity: "error", degrades_analysis: false }] }), APPROVED_V4_VERSION, 1, 0, base, head), /degrad|failed analysis/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "workspace-scan", message: "invalid metadata", severity: 1 }] }), APPROVED_V4_VERSION, 1, 0, base, head), /severity must be a string/i);
+  assert.equal(validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ path: ".", kind: "workspace-scan-warning", message: "informational", severity: "warning", degrades_analysis: false }] }), APPROVED_V4_VERSION, 1, 0, base, head).verdict, "pass");
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, workspace_diagnostics: [{ kind: "warning" }] }), APPROVED_V4_VERSION, 1, 0, base, head), /diagnostic/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, health: { ...report.health, summary: { ...report.health.summary, severity_high_count: undefined } } }), APPROVED_V4_VERSION, 1, 0, base, head), /severity_high_count/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, summary: { ...report.summary, complexity_findings: undefined } }), APPROVED_V4_VERSION, 1, 0, base, head), /complexity_findings/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...report, type_aware: { enabled: true, version: " " } }), APPROVED_V4_VERSION, 1, 0, base, head), /type-aware analysis/i);
 
-  const parseGate = auditFixture("4.0.1", head, base);
+  const parseGate = auditFixture(APPROVED_V4_VERSION, head, base);
   parseGate.gate_outcomes["parse-error"] = { status: "pass", enforced: true };
-  assert.equal(validateTestAudit(JSON.stringify(parseGate), "4.0.1", 1, 0, base, head, { requireParseErrorGate: true }).verdict, "pass");
-  assert.equal(validateTestAudit(JSON.stringify(auditFixture("4.0.1", head, base)), "4.0.1", 1, 0, base, head, { requireParseErrorGate: true }).verdict, "pass", "clean CLI output may omit a parse gate with no parse diagnostics");
-  const failedParseGate = auditFixture("4.0.1", head, base);
+  assert.equal(validateTestAudit(JSON.stringify(parseGate), APPROVED_V4_VERSION, 1, 0, base, head, { requireParseErrorGate: true }).verdict, "pass");
+  assert.equal(validateTestAudit(JSON.stringify(auditFixture(APPROVED_V4_VERSION, head, base)), APPROVED_V4_VERSION, 1, 0, base, head, { requireParseErrorGate: true }).verdict, "pass", "clean CLI output may omit a parse gate with no parse diagnostics");
+  const failedParseGate = auditFixture(APPROVED_V4_VERSION, head, base);
   failedParseGate.gate_outcomes["parse-error"] = { status: "fail", enforced: true };
   failedParseGate.verdict = "fail";
   failedParseGate.exit_code = 1;
   failedParseGate.gate_outcomes["audit-verdict"].status = "fail";
-  assert.throws(() => validateTestAudit(JSON.stringify(failedParseGate), "4.0.1", 1, 1, base, head, { requireParseErrorGate: true }), /parse-error gate failed/i);
+  assert.throws(() => validateTestAudit(JSON.stringify(failedParseGate), APPROVED_V4_VERSION, 1, 1, base, head, { requireParseErrorGate: true }), /parse-error gate failed/i);
   assert.equal(validateTestAudit(JSON.stringify(auditFixture("3.59.1", head, base)), "3.59.1", 15, 0, base, head).verdict, "pass", "v3 does not acquire a new parse-error gate");
 
-  const empty = auditFixture("4.0.1", head, base);
+  const empty = auditFixture(APPROVED_V4_VERSION, head, base);
   empty.changed_files_count = 0;
   empty.verdict = "pass";
   empty.attribution = { ...empty.attribution, dead_code_introduced: 0, dead_code_inherited: 0 };
@@ -439,44 +440,44 @@ test("audit report validation rejects missing full sections and count fields but
     dead_code_findings: 0, dead_code_has_errors: false, complexity_findings: 0, duplication_clone_groups: 0,
     invalid_suppression_marker_findings: 0, invalid_threshold_override_findings: 0, total_findings: 0, by_rule: {},
   };
-  assert.equal(validateTestAudit(JSON.stringify(empty), "4.0.1", 1, 0, base, head).verdict, "pass");
+  assert.equal(validateTestAudit(JSON.stringify(empty), APPROVED_V4_VERSION, 1, 0, base, head).verdict, "pass");
 });
 
 test("policy evidence requires the actual enforced architecture verdict and counts", () => {
   const policy = {
-    kind: "architecture", schema_version: 1, version: "4.0.1", exit_code: 0, total_findings: 0, findings: [],
+    kind: "architecture", schema_version: 1, version: APPROVED_V4_VERSION, exit_code: 0, total_findings: 0, findings: [],
     summary: { total_findings: 0, policy_violations: 0 },
     gate_outcomes: { "error-severity-findings": { status: "pass", enforced: true } },
   };
-  assert.deepEqual(validateArchitectureReport(JSON.stringify(policy), "4.0.1", 1, 0), {
+  assert.deepEqual(validateArchitectureReport(JSON.stringify(policy), APPROVED_V4_VERSION, 1, 0), {
     exitCode: 0, findings: 0, policyViolations: 0,
   });
-  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, version: "3.59.1" }), "4.0.1", 1, 0), /version/);
-  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, gate_outcomes: {} }), "4.0.1", 1, 0), /gate outcome/i);
-  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, exit_code: 1 }), "4.0.1", 1, 0), /exit/);
-  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, findings: undefined }), "4.0.1", 1, 0), /findings/);
+  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, version: "3.59.1" }), APPROVED_V4_VERSION, 1, 0), /version/);
+  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, gate_outcomes: {} }), APPROVED_V4_VERSION, 1, 0), /gate outcome/i);
+  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, exit_code: 1 }), APPROVED_V4_VERSION, 1, 0), /exit/);
+  assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, findings: undefined }), APPROVED_V4_VERSION, 1, 0), /findings/);
   assert.equal(validateArchitectureReport(JSON.stringify({ ...policy, gate_outcomes: {
     "error-severity-findings": { status: "pass", enforced: true }, "parse-error": { status: "pass", enforced: true },
-  } }), "4.0.1", 1, 0, true).policyViolations, 0);
+  } }), APPROVED_V4_VERSION, 1, 0, true).policyViolations, 0);
   assert.throws(() => validateArchitectureReport(JSON.stringify({ ...policy, exit_code: 1, total_findings: 1,
     findings: [{ rule: "source-parse-degraded", severity: "warning", degrades_analysis: true }],
     summary: { total_findings: 1, policy_violations: 0 },
     gate_outcomes: { "error-severity-findings": { status: "pass", enforced: true }, "parse-error": { status: "fail", enforced: true } },
-  }), "4.0.1", 1, 1, true), /degrad|parse-error gate/i);
+  }), APPROVED_V4_VERSION, 1, 1, true), /degrad|parse-error gate/i);
 });
 
 test("audit evidence distinguishes real coverage input from an audit with coverage unavailable", () => {
   const head = "a".repeat(40);
   const base = "b".repeat(40);
-  const measured = auditFixture("4.0.1", head, base);
+  const measured = auditFixture(APPROVED_V4_VERSION, head, base);
   measured.health.summary.istanbul_matched = 10;
   measured.health.summary.istanbul_total = 12;
-  const noCoverage = auditFixture("4.0.1", head, base);
-  assert.equal(validateTestAudit(JSON.stringify(measured), "4.0.1", 1, 0, base, head, { expectedCoverage: "measured" }).verdict, "pass");
-  assert.equal(validateTestAudit(JSON.stringify(noCoverage), "4.0.1", 1, 0, base, head, { expectedCoverage: "none" }).verdict, "pass");
-  assert.throws(() => validateTestAudit(JSON.stringify(noCoverage), "4.0.1", 1, 0, base, head, { expectedCoverage: "measured" }), /Istanbul matches|measured coverage/i);
-  assert.throws(() => validateTestAudit(JSON.stringify({ ...measured, exit_code: undefined }), "4.0.1", 1, 0, base, head), /exit code is missing/);
-  assert.throws(() => validateTestAudit(JSON.stringify(measured), "4.0.1", 1, 0, base, head, { expectedCoverage: "none" }), /unexpectedly contains measured coverage/i);
+  const noCoverage = auditFixture(APPROVED_V4_VERSION, head, base);
+  assert.equal(validateTestAudit(JSON.stringify(measured), APPROVED_V4_VERSION, 1, 0, base, head, { expectedCoverage: "measured" }).verdict, "pass");
+  assert.equal(validateTestAudit(JSON.stringify(noCoverage), APPROVED_V4_VERSION, 1, 0, base, head, { expectedCoverage: "none" }).verdict, "pass");
+  assert.throws(() => validateTestAudit(JSON.stringify(noCoverage), APPROVED_V4_VERSION, 1, 0, base, head, { expectedCoverage: "measured" }), /Istanbul matches|measured coverage/i);
+  assert.throws(() => validateTestAudit(JSON.stringify({ ...measured, exit_code: undefined }), APPROVED_V4_VERSION, 1, 0, base, head), /exit code is missing/);
+  assert.throws(() => validateTestAudit(JSON.stringify(measured), APPROVED_V4_VERSION, 1, 0, base, head, { expectedCoverage: "none" }), /unexpectedly contains measured coverage/i);
 });
 
 test("commit identity requires exact commits and one unique merge base", () => {
